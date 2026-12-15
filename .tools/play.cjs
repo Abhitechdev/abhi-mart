@@ -45,7 +45,7 @@ assert.deepEqual(html,fs.readFileSync('Abhi-Mart-CrazyGames/index.html'))
  if(!sessionStorage.getItem('SunnyMart.3')||sessionStorage.getItem('seeded'))return
  sessionStorage.setItem('seeded','1')
  let g=JSON.parse(sessionStorage.getItem('SunnyMart.3'))
- g.cash=2500;g.gems=15;g.level=7;g.quest=9;g.sales=100
+ g.cash=4000;g.gems=15;g.level=7;g.quest=9;g.sales=100
  let s=g.stores[0];s.stock=[8,7,8,9];s.depts=4;s.hero.x=-1.5;s.hero.z=-1.48;s.due=72;s.vip=1;s.guide=3
  s.staff=[{style:1,x:3.6,z:1.86,count:0},{style:2,x:-6,z:-1.48,count:0}];sessionStorage.setItem('SunnyMart.3',JSON.stringify(g))
  })

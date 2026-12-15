@@ -1,7 +1,7 @@
 import {layouts,stockZ,names,places,cos,sin} from './art.js'
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),D=(a,x,z)=>Math.hypot(a.x-x,a.z-z)
 const day=()=>new Date().toISOString().slice(0,10)
-export const cost=[0,50,400,950],branch=[0,2400,7500],upnames=['Move speed','Carry capacity','Sale value','Staff speed']
+export const cost=[[0,50,400,950],[0,200,1400,3200],[0,450,3000,7000]],staffCost=[[150,280],[500,900],[1000,1800]],branch=[0,3500,10000],upnames=['Move speed','Carry capacity','Sale value','Staff speed']
 export function store(loc=0){
  return {loc,depts:1,stock:[5,0,0,0],supply:[10,10,10,10],delivery:5,special:4+loc,remaining:6,nextOrder:0,due:0,tips:0,scan:0,
  hero:{style:0,x:loc===2?0:-2.76*layouts[loc].side,z:-1.51,face:.52,count:0,type:0},staff:[],customers:[],spawn:1,guide:0,serial:0,vip:180,sales:0}
@@ -13,11 +13,11 @@ export const need=g=>100+g.level*50
 export const upgradePrice=(g,i)=>Math.round([40,60,95,120][i]*1.78**g.up[i]/5)*5
 export const has=(s,id)=>s.staff.some(a=>a.style===id)
 export function padsFor(s){
- const {displays,zs,side}=layouts[s.loc]
+ const {displays,zs,side}=layouts[s.loc],c=cost[s.loc],sc=staffCost[s.loc]
  const list=[]
- if(s.depts<4)list.push({x:displays[s.depts],z:zs[s.depts],label:['','Bananas','Dairy','Bakery'][s.depts],price:cost[s.depts],id:0})
- if(!has(s,1))list.push({x:6.74*side,z:.09,label:'Cashier',price:150,id:1})
- if(!has(s,2))list.push({x:-6.42*side,z:1.02,label:'Stocker',price:280,id:2})
+ if(s.depts<4)list.push({x:displays[s.depts],z:zs[s.depts],label:['','Bananas','Dairy','Bakery'][s.depts],price:c[s.depts],id:0})
+ if(!has(s,1))list.push({x:6.74*side,z:.09,label:'Cashier',price:sc[0],id:1})
+ if(!has(s,2))list.push({x:-6.42*side,z:1.02,label:'Stocker',price:sc[1],id:2})
  return list
 }
 export function job(g){

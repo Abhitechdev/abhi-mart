@@ -181,7 +181,7 @@ await close()
 for(let i of [1,2,0,2,1,0]){
  await hit("#map");const before=await read()
  await hit("go"+i);let current=await read()
- assert.equal(current.loc,i);assert.equal(before.cash-current.cash,before.stores[i]?0:[0,2400,7500][i])
+ assert.equal(current.loc,i);assert.equal(before.cash-current.cash,before.stores[i]?0:[0,3500,10000][i])
  console.log("travel",i,current.cash)
 }
 await hit("#rush");await hit("free");assert(await disabled("#rush"));let rushed=await read();assert.equal(rushed.rush,60);assert.equal(rushed.free,300)
