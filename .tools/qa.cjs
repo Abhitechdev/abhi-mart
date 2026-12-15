@@ -1,5 +1,5 @@
 const fs=require("fs"), {chromium}=require("playwright-core"),assert=require("node:assert/strict")
-const zip=require("fflate").unzipSync(fs.readFileSync("Sunny-Mart-CrazyGames.zip"))
+const zip=require("fflate").unzipSync(fs.readFileSync("Abhi-Mart-CrazyGames.zip"))
 assert.deepEqual(Object.keys(zip),["index.html"])
 const body=Buffer.from(zip["index.html"]);assert.deepEqual(body,fs.readFileSync("index.html"))
 ;(async()=>{

@@ -1,18 +1,18 @@
 <div align="center">
 
-<img src="assets/hero.png" alt="Sunny Mart Market Tycoon Banner" width="100%" />
+<img src="assets/hero.png" alt="Abhi Mart Market Tycoon Banner" width="100%" />
 
-# 🛒 Sunny Mart • Market Tycoon
+# 🛒 Abhi Mart • Market Tycoon
 
 **A vibrant 3D browser supermarket tycoon game built with Three.js & Web Audio.**  
 Stock produce stands, serve waiting shoppers at checkout, hire staff, fulfill delivery van orders, and grow into a three-branch market empire.
 
-[![Play Live](https://img.shields.io/badge/▶%20Play%20Live-Sunny%20Mart-20ad51?style=for-the-badge&logo=googlechrome&logoColor=white)](https://abhitechdev.github.io/sunny-mart/)
+[![Play Live](https://img.shields.io/badge/▶%20Play%20Live-Abhi%20Mart-20ad51?style=for-the-badge&logo=googlechrome&logoColor=white)](https://abhitechdev.github.io/abhi-mart/)
 [![Built With](https://img.shields.io/badge/Built%20With-Three.js%20%7C%20WebGL%202-049EF4?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org/)
-[![AI Powered](https://img.shields.io/badge/Crafted%20With-GPT--6%20%E2%80%A2%20Astra%206-7c3aed?style=for-the-badge)](https://github.com/Abhitechdev/sunny-mart)
+[![AI Powered](https://img.shields.io/badge/Crafted%20With-GPT--6%20%E2%80%A2%20Astra%206-7c3aed?style=for-the-badge)](https://github.com/Abhitechdev/abhi-mart)
 [![Copyright](https://img.shields.io/badge/Copyright-%C2%A9%202026%20Abhishek-ff8224?style=for-the-badge)](#-author--copyright)
 
-### 🎮 [Play Now at abhitechdev.github.io/sunny-mart](https://abhitechdev.github.io/sunny-mart/)
+### 🎮 [Play Now at abhitechdev.github.io/abhi-mart](https://abhitechdev.github.io/abhi-mart/)
 
 </div>
 
@@ -82,7 +82,7 @@ Stock produce stands, serve waiting shoppers at checkout, hire staff, fulfill de
 | **Audio** | Procedural Web Audio API synthesizer (adaptive music + SFX buses) |
 | **Bundler & Packaging** | `esbuild` + `fflate` → single-file HTML5 & `.zip` |
 | **QA & Automation** | Node headless simulation + `playwright-core` (Chrome desktop & mobile) |
-| **Hosting** | GitHub Pages ([abhitechdev.github.io/sunny-mart](https://abhitechdev.github.io/sunny-mart/)) |
+| **Hosting** | GitHub Pages ([abhitechdev.github.io/abhi-mart](https://abhitechdev.github.io/abhi-mart/)) |
 
 ---
 
@@ -91,9 +91,9 @@ Stock produce stands, serve waiting shoppers at checkout, hire staff, fulfill de
 ```text
 .
 ├── index.html                  # Standalone playable HTML5 build (served on GitHub Pages)
-├── Sunny-Mart-CrazyGames/
+├── Abhi-Mart-CrazyGames/
 │   └── index.html              # Expanded HTML5 build copy
-├── Sunny-Mart-CrazyGames.zip   # Upload-ready CrazyGames HTML5 archive
+├── Abhi-Mart-CrazyGames.zip    # Upload-ready CrazyGames HTML5 archive
 ├── assets/                     # README showcase banner & gameplay screenshots
 └── .tools/
     ├── game.js                 # UI, input, rendering loop, CrazyGames SDK integration
@@ -123,7 +123,7 @@ Install dependencies:
 npm ci --prefix .tools
 ```
 
-Rebuild `index.html`, `Sunny-Mart-CrazyGames/index.html`, and `Sunny-Mart-CrazyGames.zip`:
+Rebuild `index.html`, `Abhi-Mart-CrazyGames/index.html`, and `Abhi-Mart-CrazyGames.zip`:
 ```bash
 node .tools/build.cjs
 ```

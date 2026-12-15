@@ -294,8 +294,8 @@ function building(g,loc){
  box(board,0x81442b,0,0,0,6.28,1.31,.22);box(board,0xfff1be,0,0,.1,6.15,1.2,.18)
  box(board,[0x087d70,0x07629b,0x9b2926][loc],0,0,.19,5.99,1.05,.08)
  if(loc===0){
- sign(board,'SUNNY',-.78,0,.245,2.58,.95,'#ffda48')
- sign(board,'MART',1.28,0,.245,2.05,.95)
+ sign(board,'ABHI',-.72,0,.245,2.35,.95,'#ffda48')
+ sign(board,'MART',1.24,0,.245,2.05,.95)
  }else sign(board,places[loc].toUpperCase(),0,0,.245,4.68,.92,loc===1?'#fff4ad':'#ffdb6a')
  for(let i of [-1,1]){orb(board,gold,2.69*i,0,.26,.27)
  box(g,wall,i*8.2,.54,0,.35,1.17,10.54,false);box(g,white,i*8.2,1.15,0,.42,.17,10.56)

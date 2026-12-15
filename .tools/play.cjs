@@ -1,9 +1,9 @@
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('fs'),{unzipSync}=require('fflate')
-const data=unzipSync(fs.readFileSync('Sunny-Mart-CrazyGames.zip'))
+const data=unzipSync(fs.readFileSync('Abhi-Mart-CrazyGames.zip'))
 assert.deepEqual(Object.keys(data),['index.html'])
 const html=Buffer.from(data['index.html'])
 assert.deepEqual(html,fs.readFileSync('index.html'))
-assert.deepEqual(html,fs.readFileSync('Sunny-Mart-CrazyGames/index.html'))
+assert.deepEqual(html,fs.readFileSync('Abhi-Mart-CrazyGames/index.html'))
 ;(async()=>{
  let b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{

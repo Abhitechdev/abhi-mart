@@ -42,7 +42,7 @@ export function portrait(width,height){
  p.textAlign='center';p.textBaseline='middle';p.lineJoin='round'
  let size=width*(wide?.139:square?.18:.238)
  for(let i=0;i<2;i++){
- let title=i?'MART':'SUNNY'
+ let title=i?'MART':'ABHI'
  p.save();p.translate(0,(i-.5)*size*.852)
  p.font=size+'px Sunny';p.letterSpacing=(size*.055)+'px'
  p.scale(width*(wide?.44:.81)/p.measureText(title).width,1.1)
