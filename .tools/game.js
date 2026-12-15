@@ -107,7 +107,13 @@ function arrow(x0,z0,y0,caption,tx,tz){
 function reaction(c){
  if(c.happy)return 'love'
  if(c.missed)return 'sad'
- if(c.state==='queue')return c.picked&&c.joy>0?'grin':null
+ if(c.state==='queue'){
+ if(c.picked&&c.joy>0)return 'grin'
+ if(c.wait>=11)return 'angry'
+ if(c.wait>=7)return 'sweat'
+ if(c.wait>=3)return 'worry'
+ return null
+ }
  if(c.state==='shop'&&c.wait>3){
  if(c.wait>=13)return 'angry'
  return c.wait>=8?'sweat':'worry'
@@ -124,7 +130,7 @@ function face(mood){
  ctx.fillStyle='#249fe9';ctx.beginPath();ctx.moveTo(x,y-5);ctx.bezierCurveTo(x+10,y+7,x-10,y+7,x,y-5);ctx.fill()
  circle(x-1,y+1,1,'#bdf5ff')
  }
- circle(0,0,13,ink);circle(0,0,11.8,mad?'#ff6e37':'#ffb421');circle(0,-1.4,10.5,mad?'#ff8a47':'#ffdf46')
+ circle(0,0,13,ink);circle(0,0,11.8,mad?'#ef3b24':'#ffb421');circle(0,-1.4,10.5,mad?'#ff6a3d':'#ffdf46')
  ctx.strokeStyle=ink;ctx.lineCap='round';ctx.lineWidth=1.9
  for(let k of [-1,1]){
  let x=k*4.5
@@ -140,6 +146,7 @@ function face(mood){
  if(happy){ctx.fillStyle=ink;ctx.beginPath();ctx.arc(0,3,5,0,Math.PI);ctx.fill();circle(0,6,1.9,'#ff786f')}
  else curve(-3.6,6,0,1,3.6,6)
  if(mood==='sweat')tear(9,-8)
+ if(mad){ctx.strokeStyle='#ffdf46';ctx.lineWidth=1.8;curve(5,-9,7,-7,9,-9);curve(5,-5,7,-7,9,-5)}
 }
 function characterTags(s){
  const u=scale,used=[]
@@ -165,6 +172,16 @@ function characterTags(s){
  text(label,x,y,15,'white',false)
  }
  for(let c of s.customers){
+ if(c.vip&&!c.missed){
+ let [vx,vy]=art.project(c.x,c.z,3.45)
+ if(vx>=0&&vx<=w){
+ let edge=Math.max(52*u,$('header').getBoundingClientRect().bottom+15*u)
+ vy=reserve(vx,Math.max(edge,vy-8*u),58*u,21*u)
+ ctx.fillStyle='#d97706';ctx.beginPath();ctx.moveTo(vx-6*u,vy+9*u);ctx.lineTo(vx,vy+16*u);ctx.lineTo(vx+6*u,vy+9*u);ctx.fill()
+ plate(vx,vy,58*u,21*u,'#fbbf24','#78350f')
+ text('★ VIP',vx,vy,13,'#451a03',false)
+ }
+ }
  let mood=reaction(c)
  if(!mood)continue
  let [x,y]=art.project(c.x,c.z,c.vip?3.27:2.84);x+=17*u;y-=2*u

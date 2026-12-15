@@ -359,12 +359,20 @@ function counter(g,{till,side}){
  return box(a,0xff3239,-.43*side,1.2,0,.94,.045,.073)
 }
 function human(style){
- let root=group(scene),model=group(root),body=group(model),cap=style<3
- const skin=[0xffb279,0x99512e,0xf8a566,0xf7b688,0xb66138,0xffc49c,0x80452d,0xe48850,0xffc184][style]
- let shirt=[red,0x3189ff,0xf19819,0xff62a1,0x875aff,0x408be1,0x16c2ae,0xfa8049,0xffc11a][style],hair=[0x542926,0x38232c,0x682f1c,0x88381e,0x282133,0xf6a123,0x241c27,0x5d2c23,0xf89434][style]
+ let root=group(scene),model=group(root),body=group(model),cap=style<3,vip=style===9
+ if(vip)model.scale.setScalar(1.1)
+ const skin=[0xffb279,0x99512e,0xf8a566,0xf7b688,0xb66138,0xffc49c,0x80452d,0xe48850,0xffc184,0xffcf9e][style]
+ let shirt=[red,0x3189ff,0xf19819,0xff62a1,0x875aff,0x408be1,0x16c2ae,0xfa8049,0xffc11a,0x5b21b6][style],hair=[0x542926,0x38232c,0x682f1c,0x88381e,0x282133,0xf6a123,0x241c27,0x5d2c23,0xf89434,0x1e1b2e][style]
  shade(root,0,0,1.79,1.17,.04)
+ let aura=null
+ if(vip){aura=new T.Mesh(new T.RingGeometry(.84,1.02,36),new T.MeshBasicMaterial({color:0xffd53b}));aura.rotation.x=-Math.PI/2;aura.position.y=.065;root.add(aura)}
  box(body,cap?white:shirt,0,.79,0,.79,.85,.56)
- box(body,0x283856,0,.48,0,.67,.35,.5)
+ box(body,vip?0x251447:0x283856,0,.48,0,.67,.35,.5)
+ if(vip){
+ box(body,0xfff8dc,0,.85,.27,.3,.44,.06)
+ orb(body,gold,0,.97,.31,.16,.11,.08)
+ box(body,gold,0,.6,0,.83,.08,.59)
+ }
  if(cap){
  box(body,aqua,0,.73,.22,.68,.65,.19)
  for(let s of [-1,1])box(body,aqua,s*.23,1.05,.259,.106,.27,.074)
@@ -376,11 +384,12 @@ function human(style){
  box(head,skin,0,0,.081,1.04,.94,.92)
  for(let s of [-1,1]){
  orb(head,skin,s*.52,-.02,.03,.215,.31,.23)
- orb(head,0x2c1823,s*.223,.009,.55,.108,.174,.054)
- orb(head,white,s*.223+.017,.044,.579,.039)
+ if(vip)box(head,0x151224,s*.23,.02,.55,.35,.21,.07)
+ else{orb(head,0x2c1823,s*.223,.009,.55,.108,.174,.054);orb(head,white,s*.223+.017,.044,.579,.039)}
  orb(head,0xf68365,s*.359,-.13,.532,.17,.078,.032)
  orb(head,hair,s*.462,.25,.24,.206,.37,.42)
  }
+ if(vip)box(head,gold,0,.05,.56,.86,.045,.06)
  orb(head,dark,0,-.163,.551,.14,.085,.033)
  if(cap){
  orb(head,shirt,0,.44,0,1.32,.71,1.26)
@@ -404,21 +413,22 @@ function human(style){
  }
  const crown=group(model,0,2.25,0)
  cyl(crown,gold,0,0,0,.88,.27)
- for(let j=0;j<6;j++)orb(crown,0xffd905,Math.cos(j*1.047)*.38,.172,Math.sin(j*1.047)*.38,.153,.4,.15)
+ for(let j=0;j<6;j++)orb(crown,vip&&j%2?0x38bdf8:0xffd905,Math.cos(j*1.047)*.38,.172,Math.sin(j*1.047)*.38,.153,.4,.15)
+ if(vip)orb(crown,red,0,.02,.45,.15)
  batch(crown)
  let cart=group(model,0,0,.89)
  for(let side of [-1,1]){
- for(let j of [-1,1])cyl(cart,0x2b3749,side*.34,.138,j*.32,.262,.11).rotation.z=1.57
- box(cart,0xb0e1ef,side*.36,.565,0,.052,.58,.88)
+ for(let j of [-1,1])cyl(cart,vip?gold:0x2b3749,side*.34,.138,j*.32,.262,.11).rotation.z=1.57
+ box(cart,vip?0x7ee8fa:0xb0e1ef,side*.36,.565,0,.052,.58,.88)
  }
- box(cart,0x4598bb,0,.329,0,.83,.13,.96)
- for(let k=-3;k<=3;k++)box(cart,0xb0e1ef,k*.12,.568,.435,.05,.51,.057)
- box(cart,shirt,0,.846,0,.892,.117,1)
- box(cart,0x255a7c,0,.867,0,.73,.098,.823)
- box(cart,shirt,0,.984,-.481,1,.134,.115)
+ box(cart,vip?gold:0x4598bb,0,.329,0,.83,.13,.96)
+ for(let k=-3;k<=3;k++)box(cart,vip?0x7ee8fa:0xb0e1ef,k*.12,.568,.435,.05,.51,.057)
+ box(cart,vip?gold:shirt,0,.846,0,.892,.117,1)
+ box(cart,vip?0x4c1d95:0x255a7c,0,.867,0,.73,.098,.823)
+ box(cart,vip?gold:shirt,0,.984,-.481,1,.134,.115)
  batch(cart)
  let load=group(model)
- return {root,model,body,arms,legs,cart,crown,load,style}
+ return {root,model,body,arms,legs,cart,crown,aura,load,style}
 }
 let vanSkins=[],specials=[],parcels=[]
 let stage,van,scanner,selection,items=[],stalls=[],money=[],pads=[],cast=new Map(),pool=[],currentLoc=-1
@@ -516,6 +526,7 @@ function animate(o,a,t){
  }
  }
  o.load.rotation.z=p*.04
+ if(o.aura)o.aura.scale.setScalar(1+.06*Math.sin(t*5))
 }
 export function draw(s,t,dt){
  const a=s.hero
@@ -546,9 +557,10 @@ export function draw(s,t,dt){
  const live=[a,...s.staff,...s.customers]
  for(let [k,o] of cast)if(!live.includes(k)){o.root.visible=false;pool.push(o);cast.delete(k)}
  for(let k of live){
+ let look=k.vip?9:k.style
  if(!cast.has(k)){
- let j=pool.findIndex(v=>v.style===k.style)
- let o=j<0?human(k.style):pool.splice(j,1)[0];o.root.visible=true;cast.set(k,o)
+ let j=pool.findIndex(v=>v.style===look)
+ let o=j<0?human(look):pool.splice(j,1)[0];o.root.visible=true;cast.set(k,o)
  }
  animate(cast.get(k),k,t)
  }

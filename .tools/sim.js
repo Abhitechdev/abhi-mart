@@ -216,7 +216,7 @@ export function createSim(g,events){
  c.joy=Math.max(0,(c.joy||0)-dt)
  let j=line.indexOf(c)
  if(go(c,side*(j<=5?1.81-j*1.4:-5.19+(j-6)*1.34),j<=5?3.03:4.32,speed,dt,walls)){
- c.walk=false;c.face=side*Math.PI/2
+ c.walk=false;c.face=side*Math.PI/2;c.wait=Math.min(24,c.wait+dt)
  if(j===0){
  let rate=has(s,1)?1.85+g.up[3]*.39:0
  if(D(s.hero,3.6*side,1.79)<1.63||D(s.hero,...bank)<1.1)rate+=1.23
