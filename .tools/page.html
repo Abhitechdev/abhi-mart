@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sunny Mart • Market Tycoon</title>
+<style>
+@font-face{font-family:Sunny;src:url(data:font/woff2;base64,FONTDATA)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
+body{margin:0;overflow:hidden;background:#a8da77;color:#422f30;font:18px Sunny,Arial,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#fx{pointer-events:none}
+#ui{position:fixed;inset:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(15px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));pointer-events:none;--u:clamp(.74px,min(.101vw,.174vh),1.6px);font-size:calc(20 * var(--u))}
+header,footer,.row,.stat,button{display:flex;align-items:center;gap:.45em}
+header,footer{justify-content:space-between}
+footer{position:absolute;bottom:0;width:100%}
+button,.stat,#goal,.panel{background:#fff9df;border:.155em solid #493334;box-shadow:inset 0 -.17em #ecc69a,0 .17em #50312f55;border-radius:1.3em;padding:.28em .62em}
+button{font:inherit;color:inherit;pointer-events:auto;cursor:pointer;justify-content:center;min-height:2.22em;transition:transform .13s}
+button:hover{filter:brightness(1.06);transform:translateY(-2px)}button:active{transform:translateY(2px)}button:disabled{cursor:default;filter:saturate(.38);opacity:.78}
+svg{width:1.43em;height:1.43em;flex:none;overflow:visible;vertical-align:middle}
+.stat{height:2.23em;font-size:1.1em;gap:.23em;padding-left:.32em}
+#rank{font-size:.87em;line-height:1.05;width:7.8em;display:block;text-align:center}
+#bar{height:.56em;background:#725146;border-radius:1em;overflow:hidden;margin-top:.1em}
+#bar i{display:block;height:100%;background:linear-gradient(#69e8ff,#31a7f2);border-radius:inherit}
+#goal{font-size:.92em;border-radius:1em;text-align:left;gap:.45em;line-height:1.07;padding:.33em .7em}
+#goal small,.label{display:block;color:#a45129;font-size:.68em;letter-spacing:.07em;text-transform:uppercase}
+#goal svg{width:1.85em;height:1.85em}
+.round{width:2.35em;height:2.35em;padding:0}
+.action{font-size:1.12em;color:white;text-shadow:0 .09em #63352470;background:linear-gradient(#64d95a,#20ad51);box-shadow:inset 0 .12em #ffffff80,inset 0 -.2em #118447,0 .17em #50312f55;padding:.4em .88em .52em .6em;border-radius:.9em}
+#rush,.gold{background:linear-gradient(#ffc541,#ff8224);box-shadow:inset 0 .12em #ffffff80,inset 0 -.2em #dc5a1d,0 .17em #50312f55}
+#guide{color:#fff;max-width:48vw;text-align:center;font-size:.92em;padding:.48em 1em;background:#432c28de;border-radius:1em}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#25162873;pointer-events:auto}
+.panel{padding:1em;width:min(23em,95vw);max-height:94vh;overflow:auto;text-align:center;touch-action:pan-y}
+.panel *{touch-action:pan-y}
+.panel button:not(.round){width:100%;margin:.38em 0;min-height:2.5em}
+.panel button small{display:block;font-size:.71em;opacity:.82}
+.panel .item{justify-content:space-between;text-align:left;border-radius:.78em;background:#fffef4}
+.panel .branch{padding:.35em .5em;gap:.56em}
+.panel .branch svg{width:25%;height:auto;border-radius:.48em;overflow:hidden}
+.panel .branch span{flex:1}
+.panel .branch b{background:#ffdf85;border-radius:1em;font-size:.9em;padding:.37em .57em;font-weight:normal}
+.panel .branch.current{filter:none;opacity:1;background:#e7ffc8;border-color:#39773d}
+.panel .current b{background:#2c9046;color:white}
+.panel:has(.punch){font-size:clamp(14px,min(4.35vw,3.04vh),25px)}
+.punch{padding:.75em;background:#e3f8ff;border:2px solid #93cde7;border-radius:.88em}
+.punch .label,.punch small{color:#20648c}
+.stamps{display:flex;justify-content:center;gap:.23em;margin:.4em 0}
+.stamps span{filter:grayscale(1);opacity:.28}
+.stamps span.filled{filter:none;opacity:1}
+.panel h2{margin:.15em 0 .4em;font-weight:normal;font-size:1.55em}
+.panel p{font-size:.89em;margin:.65em 0}
+.panel .row{justify-content:center}
+#toast{position:absolute;left:50%;transform:translate(-50%,-50%);top:21%;padding:.45em .86em;background:#40252be8;color:white;border-radius:1em;text-align:center;max-width:85vw;width:max-content}
+[hidden]{display:none!important}
+#boot{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#ffecaf;z-index:8;font-size:26px;padding:20px}
+@media(max-width:750px),(max-height:440px){#ui{inset:7px max(8px,env(safe-area-inset-right)) 9px max(8px,env(safe-area-inset-left));font-size:clamp(12px,2.1vw,15px)}.row{gap:.25em}#guide{max-width:42vw}.panel{font-size:15px}}
+@media(max-width:540px){#ui{font-size:13px}#goal{position:absolute;top:3.25em;left:0;font-size:1em}#guide{position:absolute;bottom:3.9em;left:50%;transform:translateX(-50%);width:max-content;max-width:95vw}#rank{width:5.7em}.stat{padding:.22em .36em}.round{width:2.25em}.panel{font-size:16px}#toast{top:23%}}
+</style></head>
+<body>
+<canvas id="world" aria-label="Sunny Mart supermarket"></canvas><canvas id="fx"></canvas>
+<div id="ui">
+<header><div class="row"><div class="stat"><i data-icon="cash"></i><span id="money">$60</span></div><button class="stat" id="diamonds" aria-label="Diamonds and van rewards"><i data-icon="gem"></i><span id="gems">0</span></button><div class="stat" id="rank">Level <span id="level">1</span><div id="bar"><i></i></div></div></div>
+<div class="row"><button id="goal"><i data-icon="quest"></i><span><small>Objective</small><span id="objective"></span></span></button>
+<button class="round" id="music" aria-label="Toggle music"></button><button class="round" id="sfx" aria-label="Toggle effects"></button><button class="round" id="pause" aria-label="Pause" data-icon="pause"></button></div></header>
+<footer><div class="row"><button id="up" class="action"><i data-icon="up"></i>Upgrades</button><button class="round" id="map" aria-label="Store locations" data-icon="map"></button></div>
+<div id="guide"></div><button id="rush" class="action"><i data-icon="bolt"></i><span id="rushText">2× Rush</span></button></footer>
+<div id="toast" role="status" hidden></div>
+<div id="overlay" hidden><section role="dialog" class="panel" id="panel"></section></div></div>
+<div id="boot">Sunny Mart<br>Opening the shop…</div>
+<script>GAMESRC</script>
+<!-- LICENSES -->
+</body></html>

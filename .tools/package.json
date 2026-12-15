@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "@fontsource/fredoka": "^5.2.5",
+    "esbuild": "^0.25.5",
+    "fflate": "^0.8.2",
+    "playwright-core": "^1.55.0",
+    "three": "^0.170.0"
+  }
+}
