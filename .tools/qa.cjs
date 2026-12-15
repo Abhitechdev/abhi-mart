@@ -199,6 +199,12 @@ await hit("tutExit");assert.equal(await name(),"Store paused")
 await hit("exit");assert((await panel()).includes("Continue Game"))
 await hit("play");assert(await p.isHidden("#overlay"))
 console.log("Start menu, step-by-step tutorial, pause and exit PASS")
+let won=await read();won.stores=[0,1,2].map(loc=>({...won.stores[0],loc,depts:4,staff:[{style:1,x:3.6,z:1.86,count:0},{style:2,x:-6,z:-1.47,count:0}]}));won.won=false
+await p.goto(url+"seed",{waitUntil:"load"});await p.evaluate(d=>localStorage.setItem("SunnyMart.3",JSON.stringify(d)),won);await p.goto(url);await ready()
+assert((await name()).includes("Market Empire Complete"))
+await close();assert.equal((await read()).won,true)
+await p.reload();await ready();assert(await p.isHidden("#overlay"))
+console.log("Victory screen and endless mode PASS")
 assert.deepEqual(errors,[]);console.log("ALL PASS")
 }
 }

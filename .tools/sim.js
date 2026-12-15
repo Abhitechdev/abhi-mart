@@ -7,11 +7,12 @@ export function store(loc=0){
  hero:{style:0,x:loc===2?0:-2.76*layouts[loc].side,z:-1.51,face:.52,count:0,type:0},staff:[],customers:[],spawn:1,guide:0,serial:0,vip:180,sales:0}
 }
 export function newGame(){
- return {version:3,loc:0,stores:[store()],cash:60,gems:0,stamp:0,xp:0,level:1,sales:0,stocked:0,earned:0,quest:0,up:[0,0,0,0],music:true,sfx:true,rush:0,free:0,daily:{day:day(),sales:0,done:false},time:0}
+ return {version:3,loc:0,stores:[store()],cash:60,gems:0,stamp:0,xp:0,level:1,sales:0,stocked:0,earned:0,quest:0,up:[0,0,0,0],music:true,sfx:true,rush:0,free:0,won:false,daily:{day:day(),sales:0,done:false},time:0}
 }
 export const need=g=>100+g.level*50
 export const upgradePrice=(g,i)=>Math.round([40,60,95,120][i]*1.78**g.up[i]/5)*5
 export const has=(s,id)=>s.staff.some(a=>a.style===id)
+export const isComplete=g=>g.stores.length===3&&g.stores.every(s=>s.depts===4&&has(s,1)&&has(s,2))
 export function padsFor(s){
  const {displays,zs,side}=layouts[s.loc],c=cost[s.loc],sc=staffCost[s.loc]
  const list=[]

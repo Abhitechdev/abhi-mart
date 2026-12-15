@@ -1,5 +1,5 @@
 import * as art from './art.js'
-import {newGame,createSim,job,need,upnames,upgradePrice,branch,has} from './sim.js'
+import {newGame,createSim,job,need,upnames,upgradePrice,branch,has,isComplete} from './sim.js'
 import {SoundEngine} from './sound.js'
 import {readSave,writeSave} from './save.js'
 const $=s=>document.querySelector(s),view=$('#world'),fx=$('#fx'),ctx=fx.getContext('2d'),TAU=Math.PI*2
@@ -339,6 +339,13 @@ function open(id=''){
  '<div class="row split">'+btn('Previous','tutPrev',tutStep===0)+(tutStep<tutSteps.length-1?btn('Next','tutNext',false,'action'):btn('Start Playing','play',false,'action'))+'</div>'+
  btn(tutBack==='pause'?'Back to Pause':'Back to Menu','tutExit')
  $('#panel').innerHTML=html;return
+ }else if(id==='victory'){
+ const ranks=g.up.reduce((a,b)=>a+b,0)
+ html='<h2>🏆 Market Empire Complete!</h2><div class="tut-card"><span class="step-pill">All 3 Markets Maxed</span><div class="tut-icon">🛒</div><strong>You built Abhi Mart across Brookside, Palm Bay &amp; Maple Hill!</strong><p>Level '+g.level+' · '+g.sales+' sales · $'+g.earned+' earned<br>'+g.gems+' diamonds · Upgrades '+ranks+' / 24</p></div>'+
+ btn('Continue Endless Mode','back',false,'action')+
+ btn('New Game','resetAsk')+
+ btn('Exit to Menu','exit')
+ $('#panel').innerHTML=html;return
  }else if(id==='reset'){
  html='<h2>Start New Game?</h2><p>This will reset your current shops, cash, and level back to Level 1.</p>'+
  '<div class="row split">'+btn('Cancel','resetNo')+btn('Reset Shop','resetYes',false,'danger')+'</div>'
@@ -372,6 +379,7 @@ function open(id=''){
  html='<h2>Store paused</h2><p>'+(storage?'Progress saved':'Saving unavailable')+' · Level '+g.level+'</p>'+
  btn('Resume','back',false,'action')+
  btn('How to Play · Step by Step','tut')+
+ (g.won?btn('🏆 Empire Trophy','trophy'):'')+
  btn('New Game','resetAsk')+
  btn('Exit to Menu','exit',false,'danger')
  $('#panel').innerHTML=html;return
@@ -414,7 +422,8 @@ function bind(){
  else if(id==='tutNext'){tutStep=Math.min(tutSteps.length-1,tutStep+1);open('tutorial')}
  else if(id==='tutExit')open(tutBack)
  else if(id==='exit'){save();open('home')}
- else if(id==='resetAsk'){tutBack=menu==='pause'?'pause':'home';open('reset')}
+ else if(id==='trophy'){open('victory')}
+ else if(id==='resetAsk'){tutBack=['pause','victory'].includes(menu)?menu:'home';open('reset')}
  else if(id==='resetNo')open(tutBack)
  else if(id==='resetYes'){
  const keep={music:g.music,sfx:g.sfx}
@@ -476,6 +485,7 @@ function frame(t){
  for(let left=dt;left>0;left-=1/30)sim.tick(Math.min(1/30,left),x,z)
  if(saveTimer>=5){saveTimer=0;save()}
  audio.update();art.draw(sim.state,time,dt);bubbles(dt);hud()
+ if(!g.won&&isComplete(g)){g.won=true;celebrate();sound('vip');save();open('victory')}
  }
  requestAnimationFrame(frame)
 }

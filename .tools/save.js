@@ -54,7 +54,7 @@ function restore(raw){
  for(const k of ['xp','rush','free','time'])g[k]=num(raw[k])
  g.stamp=int(raw.stamp,0,5)
  g.level=int(raw.level,1,100000,1)
- g.music=raw.music!==false;g.sfx=raw.sfx!==false
+ g.music=raw.music!==false;g.sfx=raw.sfx!==false;g.won=raw.won===true
  g.up=g.up.map((_,i)=>int(raw.up?.[i],0,6))
  if(raw.daily?.day===g.daily.day){
  g.daily.sales=int(raw.daily.sales,0);g.daily.done=raw.daily.done===true
