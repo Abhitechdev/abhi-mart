@@ -222,6 +222,8 @@ function bubbles(dt){
  ctx.beginPath();ctx.arc(x,y,32*u,-Math.PI/2,TAU*sim.progress/1.05-Math.PI/2);ctx.lineWidth=6*u;ctx.strokeStyle='#fff022';ctx.stroke()
  }
  }
+ let [tx,ty]=art.project(3.6*side,2.95,1.05)
+ clickArea(tx,ty,58*u,46*u,3.6*side,1.79)
  let [cx,cy]=art.project(...bank,.47)
  clickArea(cx,cy,53*u,54*u,...bank)
  if(s.due)text('$'+s.due,cx,cy-29*u,19,'#9bff76')
@@ -240,8 +242,11 @@ function bubbles(dt){
  hint=w<600?'Tap the apples or drag to walk':'Click the apple crate or move with WASD'
  }else if(s.due&&(s.guide===2||s.due>90)){
  arrow(...bank,1.21,'Collect',...bank);hint='Walk over the cash'
- }else if(s.guide===2)hint='Your first sale is coming'
- else if(sim.hold)hint=sim.hold.price>g.cash?'Need $'+(sim.hold.price-g.cash)+' more':'Stay on the pad to buy'
+ }else if(s.guide===2){
+ if(!has(s,1)&&s.customers.some(c=>c.state==='queue')&&Math.hypot(a.x-3.6*side,a.z-1.79)>=1.63&&Math.hypot(a.x-bank[0],a.z-bank[1])>=1.1){
+ arrow(3.6*side,1.79,1.4,'Checkout',3.6*side,1.79);hint='Stand at checkout to ring up'
+ }else hint='Your first sale is coming'
+ }else if(sim.hold)hint=sim.hold.price>g.cash?'Need $'+(sim.hold.price-g.cash)+' more':'Stay on the pad to buy'
  else if(g.rush)hint='Rush Hour · double sales!'
  else if(s.delivery>=5&&s.delivery<9)hint='Van delivery · '+art.names[s.special]
  else if(s.depts===1)hint='Stand on the green banana pad'

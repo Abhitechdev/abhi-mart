@@ -9,6 +9,7 @@ function step(seconds){for(let t=0;t<seconds*30;t++)sim.tick(1/30)}
 function walk(x,z,n=5){sim.target(x,z);step(n)}
 walk(-5.7,-2.32,2);assert.equal(sim.state.hero.count,4)
 walk(-4.35,-1.04,2);assert.equal(g.stocked,4)
+step(10);assert(sim.state.customers.some(c=>c.state==='queue'));assert.equal(g.sales,0);assert.equal(sim.state.due,0);assert.equal(sim.state.scan,0)
 walk(-1.3,.18);assert.equal(sim.state.depts,2)
 walk(5.92,3.05,7);assert(g.earned>0)
 console.log('first trip',g.earned,g.cash,g.sales)
@@ -37,7 +38,8 @@ assert(g.cash>=2400);sim.travel(1);assert.equal(g.loc,1);sim.travel(0);assert.eq
 assert.equal(g.quest,9)
 const gems=g.gems
 step(1);assert.equal(g.quest,11);assert.equal(g.gems,gems+2)
-step(2);assert.equal(g.quest,11);assert.equal(g.gems,gems+2)
+const gemsBefore=g.gems,stampBefore=g.stamp
+step(2);assert.equal(g.quest,11);assert.equal(g.gems,gemsBefore+(g.stamp<stampBefore?1:0))
 assert(g.cash>=7500);sim.travel(2);assert.equal(g.loc,2)
 step(2);assert(job(g).value<job(g).goal)
 const total=g.quest;step(1);assert.equal(g.quest,total)

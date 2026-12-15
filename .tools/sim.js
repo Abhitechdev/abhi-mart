@@ -218,9 +218,10 @@ export function createSim(g,events){
  if(go(c,side*(j<=5?1.81-j*1.4:-5.19+(j-6)*1.34),j<=5?3.03:4.32,speed,dt,walls)){
  c.walk=false;c.face=side*Math.PI/2
  if(j===0){
- let rate=has(s,1)?1.85+g.up[3]*.39:.41
+ let rate=has(s,1)?1.85+g.up[3]*.39:0
  if(D(s.hero,3.6*side,1.79)<1.63||D(s.hero,...bank)<1.1)rate+=1.23
- s.scan+=dt*rate
+ if(!rate)s.scan=0
+ else s.scan+=dt*rate
  if(s.scan>=1){
  let amount=Math.round([9,14,23,31,12,15,18][i]*(1+.16*g.up[2])*(1+s.loc*.46)*fast)*(c.vip?15:1)
  s.due+=amount;s.tips+=c.vip?2:0;g.sales++;s.sales++;g.daily.sales++;s.scan=0

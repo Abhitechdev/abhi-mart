@@ -42,7 +42,7 @@ case "van": {
  spent.rush=0;spent.stamp=5
  let s=spent.stores[0]
  s.guide=3;s.spawn=4;s.delivery=2.9;s.nextOrder=1;s.remaining=0
- s.customers=[];s.stock.fill(0)
+ s.customers=[];s.stock.fill(0);s.hero.x=3.6;s.hero.z=1.79
  await seed(spent)
  await p.waitForFunction(()=>document.querySelector("#guide").textContent.includes("Grapes"))
  await p.screenshot({path:".tools/grapes.png"})
@@ -127,7 +127,7 @@ for(let [i,x,y,dx,dy,bx,by] of [[1,850,250,759,350,245,375],[2,665,219,615,355,7
  await p.touchscreen.tap(x,y)
  await p.waitForFunction(()=>document.querySelector("#guide").textContent.includes("4 / 4"))
  await p.mouse.click(dx,dy)
- await p.waitForFunction(()=>document.querySelector("#guide").textContent.includes("Walk over"))
+ await p.waitForFunction(()=>document.querySelector("#guide").textContent.includes("Stand at checkout"))
  await p.mouse.click(bx,by)
  await p.waitForFunction(()=>document.querySelector("#guide").textContent.includes("banana pad"))
  await hit("#pause")
