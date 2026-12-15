@@ -11,16 +11,19 @@ export class SoundEngine{
  for(let i=0;i<b.length;i++)b[i]=(Math.random()*2-1)*(1-i/b.length)**3
  this.mix()
  }
- if(this.ctx.state!=='running')this.ctx.resume().catch(()=>{})
+ if(!this.muted&&this.g.sfx&&this.ctx.state!=='running')this.ctx.resume().catch(()=>{})
  }catch{this.ctx=null}
  }
  mix(){
  if(!this.ctx)return
- this.master.gain.value=this.muted?0:.65
- this.buses[0].gain.value=+this.g.sfx;this.buses[1].gain.value=+this.g.music
+ const off=this.muted||!this.g.sfx
+ this.master.gain.value=off?0:.65
+ this.buses[0].gain.value=+this.g.sfx;this.buses[1].gain.value=+(this.g.music&&this.g.sfx)
+ if(off&&this.ctx.state==='running')this.ctx.suspend().catch(()=>{})
+ else if(!off&&this.ctx.state==='suspended')this.ctx.resume().catch(()=>{})
  }
  note(n,len=.24,v=.08,delay=0,type='sine',music=0){
- let c=this.ctx;if(!c||this.muted)return
+ let c=this.ctx;if(!c||this.muted||!this.g.sfx||(music&&!this.g.music))return
  let t=c.currentTime+delay,a=c.createGain(),o=type==='brush'?c.createBufferSource():c.createOscillator()
  if(type==='brush')o.buffer=this.brush
  else{o.type=type;o.frequency.value=440*2**((n-69)/12)}
@@ -33,7 +36,7 @@ export class SoundEngine{
  chords[k].forEach((m,i)=>this.note(m,['level','unlock','vip','cash'].includes(k)?.57:.17,k==='sale'?.035:.115,i*(k==='pickup'?.026:.072),k==='pickup'||k==='stock'?'triangle':'sine'))
  }
  update(){
- let c=this.ctx;if(!c||!this.g.music||this.muted||c.state!=='running')return
+ let c=this.ctx;if(!c||!this.g.music||!this.g.sfx||this.muted||c.state!=='running')return
  if(this.next<c.currentTime)this.next=c.currentTime
  while(this.next<c.currentTime+.09){
  let i=this.beat%16,bar=Math.floor(this.beat/16)%8,fast=this.g.rush>0

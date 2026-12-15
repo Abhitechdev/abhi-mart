@@ -40,7 +40,7 @@ function celebrate(){
  pop(sim.state.hero.x,sim.state.hero.z,'★','#ffdc27');saveTimer=5
 }
 function syncAudio(){
- audio.muted=platformMute||advert||document.hidden||!!menu
+ audio.muted=platformMute||advert||document.hidden||!!menu||!g.sfx
  audio.mix()
 }
 function status(){
@@ -289,7 +289,7 @@ function hud(){
  set('#rushText',g.rush?'2×  '+Math.ceil(g.rush)+'s':'2× Rush')
  $('#rush').disabled=!!g.rush
  for(let key of ['music','sfx']){
- let b=$('#'+key),active=g[key]&&!platformMute
+ let b=$('#'+key),active=g[key]&&g.sfx&&!platformMute
  if(b.getAttribute('aria-pressed')!==String(active)){b.innerHTML=icon(key,active);b.setAttribute('aria-pressed',active)}
  }
 }
@@ -369,7 +369,9 @@ function bind(){
  for(let id of ['goal','up','map','pause','rush','diamonds'])$('#'+id).onclick=()=>{if(live){sound('click');open(id)}}
  for(let id of ['sfx','music'])$('#'+id).onclick=()=>{
  if(platformMute)return toast('Sound is muted by CrazyGames')
- g[id]=!g[id];syncAudio();hud();save();sound('click')
+ if(id==='music'&&!g.sfx){g.sfx=true;g.music=true}
+ else g[id]=!g[id]
+ syncAudio();hud();save();sound('click')
  }
  $('#panel').onclick=e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return
