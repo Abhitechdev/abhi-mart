@@ -1,51 +1,100 @@
-# Sunny Mart • Market Tycoon
+<div align="center">
 
-A 3D browser supermarket tycoon game built with [Three.js](https://threejs.org/) and Web Audio, packaged as a self-contained HTML5 build for CrazyGames.
+<img src="assets/hero.png" alt="Sunny Mart Market Tycoon Banner" width="100%" />
 
-Stock colorful produce stands, serve a growing crowd of shoppers, hire staff, fulfill delivery van orders for diamonds, and expand across three distinct store branches.
+# 🛒 Sunny Mart • Market Tycoon
+
+**A vibrant 3D browser supermarket tycoon game built with Three.js & Web Audio.**  
+Stock produce stands, serve waiting shoppers at checkout, hire staff, fulfill delivery van orders, and grow into a three-branch market empire.
+
+[![Play Live](https://img.shields.io/badge/▶%20Play%20Live-Sunny%20Mart-20ad51?style=for-the-badge&logo=googlechrome&logoColor=white)](https://abhitechdev.github.io/sunny-mart/)
+[![Built With](https://img.shields.io/badge/Built%20With-Three.js%20%7C%20WebGL%202-049EF4?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org/)
+[![AI Powered](https://img.shields.io/badge/Crafted%20With-GPT--6%20%E2%80%A2%20Astra%206-7c3aed?style=for-the-badge)](https://github.com/Abhitechdev/sunny-mart)
+[![Copyright](https://img.shields.io/badge/Copyright-%C2%A9%202026%20Abhishek-ff8224?style=for-the-badge)](#-author--copyright)
+
+### 🎮 [Play Now at abhitechdev.github.io/sunny-mart](https://abhitechdev.github.io/sunny-mart/)
+
+</div>
 
 ---
 
-## Features
+## 📸 Screenshots
 
-- **3D Supermarket Gameplay** — Carry produce crates from the back wall to matching display stands, speed up checkout at the register, and collect cash from the mat.
-- **Four Departments & Staff** — Start with apples, unlock **Bananas**, **Dairy**, and **Bakery**, and hire a **Cashier** and **Stocker** to automate the floor.
-- **Delivery Van & Diamonds** — A delivery van brings **Oranges**, **Grapes**, and **Watermelon** to the side stand every 30 seconds of play. Sell 6 van items for a diamond.
-- **VIP Shoppers & Rush Hour** — Serve crowned VIP shoppers (3 items, 5× price, +2 diamonds) and activate **2× Rush** (free every 5 minutes, automatically on every 5th level, or early for 3 diamonds).
-- **Three Store Locations** — Expand from **Brookside** to **Palm Bay** and **Maple Hill**, each with its own layout and persistent inventory, staff, and earnings.
-- **Self-Contained Build** — Bundles Three.js, an embedded Fredoka font, SVG icons, synthesized Web Audio music/SFX, and CrazyGames SDK v3 integration (with `localStorage` fallback locally) into a single `index.html`.
-- **Responsive Controls** — Works in both landscape and portrait orientations with mouse, keyboard (`WASD` / Arrow keys, `P` to pause), and touch controls.
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/brookside.png" alt="Brookside Store" width="100%" />
+      <br />
+      <sub><b>🏪 Brookside</b> — Stock 4 departments, serve VIPs & collect cash</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/palm-bay.png" alt="Palm Bay Seaside Market" width="100%" />
+      <br />
+      <sub><b>🌴 Palm Bay</b> — Seaside branch with custom counter layout</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/maple-hill.png" alt="Maple Hill Autumn Market" width="100%" />
+      <br />
+      <sub><b>🍁 Maple Hill</b> — Autumn orchard store with unique floor plan</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/mobile.png" alt="Mobile Portrait View" width="210" />
+      <br />
+      <sub><b>📱 Mobile Ready</b> — Responsive portrait & touch controls</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Controls
+## ✨ Features
+
+- 🍎 **Hands-On Floor Management** — Grab produce crates from the back wall, restock display stands, ring up waiting shoppers at checkout, and collect cash stacks from the mat.
+- 🧑‍🍳 **Departments & Automated Staff** — Expand from **Apples** to **Bananas**, **Dairy**, and **Bakery**. Hire a **Cashier** (`$150`) to scan waiting customers and a **Stocker** (`$280`) to keep shelves full.
+- 🚐 **Delivery Van & Diamonds** — Every 30 seconds of play, the delivery van stocks **Oranges**, **Grapes**, or **Watermelon** on the side stand. Sell 6 van specials for a diamond.
+- 👑 **VIP Shoppers & ⚡ 2× Rush Hour** — Crowned VIPs buy 3 items at 5× price and tip 2 diamonds. Trigger **2× Rush** free every 5 minutes, on every 5th level, or early with 3 diamonds.
+- 🗺️ **Three Playable Branches** — Expand from **Brookside** to **Palm Bay** and **Maple Hill**, each keeping its own layout, inventory, staff, and earnings.
+- 📦 **Zero-Server Single-File Bundle** — Bundles Three.js, embedded Fredoka typography, vector HUD icons, procedural Web Audio music/SFX, and CrazyGames SDK v3 + `localStorage` backup persistence into one self-contained `index.html`.
+
+---
+
+## 🎮 Controls
 
 | Input | Action |
-| --- | --- |
-| Click / Tap / Drag | Move to destination or steer |
-| `W` `A` `S` `D` or Arrow keys | Move shopkeeper |
-| `P` (or Pause button) | Pause / Resume |
-| Stand on green `+` pads | Unlock departments or hire staff |
-| Tap Van / Side Stand / Diamond counter | Check next delivery & diamond progress |
-| Map / Clipboard / Upgrades buttons | Switch branches, view objectives, buy upgrades |
+| :--- | :--- |
+| 🖱️ **Click / Tap / Drag** | Walk to destination or steer with virtual thumbstick |
+| ⌨️ **`W` `A` `S` `D` / Arrow Keys** | Move your shopkeeper |
+| 🧾 **Stand at Checkout / Cash Mat** | Scan waiting shoppers & collect cash |
+| ➕ **Stand on Green `+` Pads** | Unlock new stands or hire Cashier / Stocker |
+| 🚐 **Tap Van / Side Stand / 💎** | View next delivery timer & diamond punch card |
+| 🗺️ **Map / 📋 Objectives / ⬆️ Upgrades** | Travel between branches, track goals, upgrade stats |
+| ⏸️ **`P` or Pause Button** | Pause / Resume (also auto-mutes & saves) |
 
 ---
 
-## Repository Structure
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **3D Engine** | [Three.js](https://threejs.org/) (`r170`, WebGL 2, instanced meshes, soft shadows) |
+| **Audio** | Procedural Web Audio API synthesizer (adaptive music + SFX buses) |
+| **Bundler & Packaging** | `esbuild` + `fflate` → single-file HTML5 & `.zip` |
+| **QA & Automation** | Node headless simulation + `playwright-core` (Chrome desktop & mobile) |
+| **Hosting** | GitHub Pages ([abhitechdev.github.io/sunny-mart](https://abhitechdev.github.io/sunny-mart/)) |
+
+---
+
+## 📁 Repository Structure
 
 ```text
 .
-├── index.html                  # Standalone playable HTML5 build
+├── index.html                  # Standalone playable HTML5 build (served on GitHub Pages)
 ├── Sunny-Mart-CrazyGames/
-│   └── index.html              # Expanded CrazyGames submission copy
-├── Sunny-Mart-CrazyGames.zip   # Upload-ready HTML5 archive (contains index.html)
-├── submission/
-│   ├── Listing.md              # CrazyGames store listing copy & portal notes
-│   ├── landscape.jpg           # Store cover (landscape)
-│   ├── portrait.jpg            # Store cover (portrait)
-│   ├── square.jpg              # Store cover (square)
-│   ├── landscape.mp4           # 16s gameplay preview (landscape)
-│   └── portrait.mp4            # 16s gameplay preview (portrait)
+│   └── index.html              # Expanded HTML5 build copy
+├── Sunny-Mart-CrazyGames.zip   # Upload-ready CrazyGames HTML5 archive
+├── assets/                     # README showcase banner & gameplay screenshots
 └── .tools/
     ├── game.js                 # UI, input, rendering loop, CrazyGames SDK integration
     ├── sim.js                  # Game simulation, pathfinding, economy, quests
@@ -58,62 +107,46 @@ Stock colorful produce stands, serve a growing crowd of shoppers, hire staff, fu
     ├── check.cjs               # Playwright smoke test (desktop & mobile viewports)
     ├── play.cjs                # End-to-end gameplay test with simulated CrazyGames SDK
     ├── qa.cjs                  # Targeted QA suites (van, branches, mobile, audio, boosts)
-    ├── cover.js / media.cjs / record.js  # Cover art & preview capture utilities
     └── package.json            # Pinned dev/build dependencies
 ```
 
 ---
 
-## Playing Locally
-
-Open [`index.html`](index.html) directly in a modern browser with **WebGL 2** enabled (or serve the root folder with any static HTTP server). Progress saves locally when outside the CrazyGames portal.
-
----
-
-## Development & Verification
+## 🚀 Local Development & Testing
 
 ### Prerequisites
+- **Node.js** 18+
+- **Google Chrome** (for Playwright browser tests)
 
-- **Node.js** (18+ recommended)
-- **Google Chrome** (required for Playwright-based browser checks)
-
-Install the pinned dependencies in `.tools/`:
-
+Install dependencies:
 ```bash
 npm ci --prefix .tools
 ```
 
-### Build
-
-Bundles `.tools/game.js` with `esbuild`, embeds the font and licenses into `.tools/page.html`, and outputs `index.html`, `Sunny-Mart-CrazyGames/index.html`, and `Sunny-Mart-CrazyGames.zip`:
-
+Rebuild `index.html`, `Sunny-Mart-CrazyGames/index.html`, and `Sunny-Mart-CrazyGames.zip`:
 ```bash
 node .tools/build.cjs
 ```
 
-### Tests & QA
-
+Run verification suites:
 ```bash
-# Headless simulation & economy regression tests
-node .tools/sim-test.cjs
-
-# Browser smoke test (desktop + mobile + reload persistence)
-node .tools/check.cjs
-
-# End-to-end gameplay test with mocked CrazyGames SDK
-node .tools/play.cjs
-
-# Targeted QA suites
-node .tools/qa.cjs
-node .tools/qa.cjs van
-node .tools/qa.cjs branches
-node .tools/qa.cjs mobile
+node .tools/sim-test.cjs          # Headless simulation & economy regression tests
+node .tools/check.cjs             # Desktop & mobile viewport smoke test
+node .tools/play.cjs              # Full gameplay flow with mocked CrazyGames SDK
+node .tools/qa.cjs                # Audio, menus, upgrades, travel, rush hour
+node .tools/qa.cjs van            # Delivery van & diamond reward cycle
+node .tools/qa.cjs branches       # Save recovery & multi-store progression
+node .tools/qa.cjs mobile         # Touch drag, D-pad & responsive HUD checks
 ```
 
 ---
 
-## CrazyGames Submission Notes
+## 👨‍💻 Author & Copyright
 
-- Upload `Sunny-Mart-CrazyGames.zip` as the HTML5 build (`index.html` sits at the archive root).
-- Store listing metadata, cover images, and preview videos are located in [`submission/`](submission/Listing.md).
-- This build is the ad-free **Basic Launch** (`FULL_LAUNCH = false` in `.tools/game.js`), using the CrazyGames SDK Data Module for cloud saves.
+Built by **Abhishek** ([@Abhitechdev](https://github.com/Abhitechdev)) using **GPT-6** and **Astra 6**.
+
+```text
+Copyright © 2026 Abhishek (@Abhitechdev). All rights reserved.
+```
+
+> Original game code, 3D scenes, UI, procedural audio, and repository assets are copyright © 2026 **Abhishek**. Bundled third-party dependencies ([Three.js](https://threejs.org/) — MIT License, [@fontsource/fredoka](https://fontsource.org/fonts/fredoka) — SIL Open Font License) remain subject to their respective licenses embedded in the built output.
