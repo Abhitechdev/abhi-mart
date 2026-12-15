@@ -16,7 +16,7 @@ const icons={
 }
 function icon(key,on=true){return '<svg viewBox="0 0 32 32" aria-hidden="true" fill="#503838" stroke="#493334" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+icons[key]+(on?'':'<path d="M4 4L28 28" stroke="#ff4630" stroke-width="4"/>')+'</svg>'}
 for(const el of document.querySelectorAll('[data-icon]'))el.innerHTML=icon(el.dataset.icon)
-let g,sim,audio,sdk,storage,platformMute=false,menu='',advert=false,live=false,toastTimer,saveTimer=0,canAds=false
+let g,sim,audio,sdk,storage,platformMute=false,menu='',advert=false,live=false,toastTimer,saveTimer=0,canAds=false,tutStep=0,tutBack='home'
 let particles=[],time=0,pointer=null,keys=new Set(),hitboxes=[],scale=1,w=0,h=0
 const FULL_LAUNCH=false
 const local=['','localhost','127.0.0.1'].includes(location.hostname)
@@ -253,20 +253,20 @@ function bubbles(dt){
  let hint=''
  if(a.count){
  arrow(displays[a.type],zs[a.type],1.62,'Stock here',displays[a.type],zs[a.type]-1.22)
- hint=art.names[a.type]+'   '+a.count+' / '+(4+g.up[1])
+ hint=(s.guide<2?'Step 2/4 · ':'')+art.names[a.type]+'   '+a.count+' / '+(4+g.up[1])
  }else if(s.guide<2){
  arrow(xs[0]-1.4*side,art.stockZ+.62,1.05,'Pick up',xs[0],-2.32)
- hint=w<600?'Tap the apples or drag to walk':'Click the apple crate or move with WASD'
+ hint='Step 1/4 · '+(w<600?'Tap the apples or drag to walk':'Click the apple crate or move with WASD')
  }else if(s.due&&(s.guide===2||s.due>90)){
- arrow(...bank,1.21,'Collect',...bank);hint='Walk over the cash'
+ arrow(...bank,1.21,'Collect',...bank);hint=(s.guide===2?'Step 4/4 · ':'')+'Walk over the cash'
  }else if(s.guide===2){
  if(!has(s,1)&&s.customers.some(c=>c.state==='queue')&&Math.hypot(a.x-3.6*side,a.z-1.79)>=1.63&&Math.hypot(a.x-bank[0],a.z-bank[1])>=1.1){
- arrow(3.6*side,1.79,1.4,'Checkout',3.6*side,1.79);hint='Stand at checkout to ring up'
- }else hint='Your first sale is coming'
+ arrow(3.6*side,1.79,1.4,'Checkout',3.6*side,1.79);hint='Step 3/4 · Stand at checkout to ring up'
+ }else hint='Step 3/4 · Your first sale is coming'
  }else if(sim.hold)hint=sim.hold.price>g.cash?'Need $'+(sim.hold.price-g.cash)+' more':'Stay on the pad to buy'
  else if(g.rush)hint='Rush Hour · double sales!'
  else if(s.delivery>=5&&s.delivery<9)hint='Van delivery · '+art.names[s.special]
- else if(s.depts===1)hint='Stand on the green banana pad'
+ else if(s.depts===1)hint='Next · Stand on the green banana pad'
  else hint=art.places[g.loc]+'  ·  '+s.sales+' sales'
  set('#guide',hint)
  for(let p of particles){
@@ -314,12 +314,36 @@ function diamondGuide(){
  '<small>'+art.names[s.special]+' · '+s.remaining+' left<br>'+art.names[4+(s.special-3)%3]+' in '+eta+'s of play</small></div>'+
  '<p>Finish an objective for 1 diamond. Collect VIP payments for 2. Serve 30 shoppers today for 5.</p>'
 }
+const tutSteps=[
+ ['🍎','Pick Up Produce','Walk to the back-wall crates using click/tap, drag, or WASD / Arrow keys to pick up crates.'],
+ ['🧺','Stock the Stands','Carry crates to the matching display stand (0/10) so shoppers can fill their carts.'],
+ ['🧾','Ring Up Shoppers','After taking items, shoppers wait at Checkout and get angry if left waiting! Stand by the register or cash mat to scan them.'],
+ ['💵','Collect Cash & Hire Staff','Walk onto the green $ mat to collect bills. Stand on green + pads to unlock Bananas, Dairy, Bakery, and hire a Cashier & Stocker.'],
+ ['👑','Van Specials, VIPs & Branches','Serve van fruits (6 sales = 1 diamond), look for ★ VIP shoppers (5× price, +2 diamonds), use 2× Rush, and open Palm Bay & Maple Hill!']
+]
 function open(id=''){
  menu=id;$('#overlay').hidden=!id;status();hud()
  if(!id)return
- let html='',q=job(g)
+ let html='',q=job(g),hasSave=g.sales>0||g.stocked>0||g.stores.length>1
  const btn=(label,key,disabled=false,style='')=>'<button class="'+style+'" data-act="'+key+'" '+(disabled?'disabled':'')+'>'+label+'</button>'
- if(id==='diamonds'){
+ if(id==='home'){
+ html='<h2>🛒 Abhi Mart</h2><p>'+(hasSave?'Level '+g.level+' · $'+g.cash+' · '+art.places[g.loc]:'Stock shelves, ring up shoppers, and grow your 3-store market empire!')+'</p>'+
+ btn(hasSave?'Continue Game':'Start Game','play',false,'action')+
+ btn('How to Play · Step by Step','tut')+
+ (hasSave?btn('New Game','resetAsk'):'')+
+ '<p><small>'+(storage?'Progress auto-saved':'Saving unavailable')+'</small></p>'
+ $('#panel').innerHTML=html;return
+ }else if(id==='tutorial'){
+ const [ico,title,desc]=tutSteps[tutStep]
+ html='<h2>How to Play</h2><div class="tut-card"><span class="step-pill">Step '+(tutStep+1)+' of '+tutSteps.length+'</span><div class="tut-icon">'+ico+'</div><strong>'+title+'</strong><p>'+desc+'</p></div>'+
+ '<div class="row split">'+btn('Previous','tutPrev',tutStep===0)+(tutStep<tutSteps.length-1?btn('Next','tutNext',false,'action'):btn('Start Playing','play',false,'action'))+'</div>'+
+ btn(tutBack==='pause'?'Back to Pause':'Back to Menu','tutExit')
+ $('#panel').innerHTML=html;return
+ }else if(id==='reset'){
+ html='<h2>Start New Game?</h2><p>This will reset your current shops, cash, and level back to Level 1.</p>'+
+ '<div class="row split">'+btn('Cancel','resetNo')+btn('Reset Shop','resetYes',false,'danger')+'</div>'
+ $('#panel').innerHTML=html;return
+ }else if(id==='diamonds'){
  html=diamondGuide()+btn('See objectives','goals')
  }else if(id==='up'){
  html='<h2>Store upgrades</h2><p>$'+g.cash+' available · Applies to all locations</p>'
@@ -345,9 +369,14 @@ function open(id=''){
  html+=btn('Use 3 diamonds · You have '+g.gems,'spend',g.gems<3)
  if(g.gems<3)html+='<p>Keep playing for free. Van sales earn diamonds and the cooldown counts down while you play.</p>'+btn('Earn diamonds · '+g.stamp+' / 6 van sales','earn')
  }else{
- html='<h2>Store paused</h2><p>Click to walk, drag to steer or use WASD or arrow keys.</p><p>Fill a crate at the back wall. Bring it to the matching stand. Stand by checkout to scan faster and collect bills on the green cash mat.</p><p>Stand on a + pad to buy. Use the map for new stores.</p><p>'+ (storage?'Progress saved':'Saving unavailable')+'</p>'
+ html='<h2>Store paused</h2><p>'+(storage?'Progress saved':'Saving unavailable')+' · Level '+g.level+'</p>'+
+ btn('Resume','back',false,'action')+
+ btn('How to Play · Step by Step','tut')+
+ btn('New Game','resetAsk')+
+ btn('Exit to Menu','exit',false,'danger')
+ $('#panel').innerHTML=html;return
  }
- $('#panel').innerHTML=html+btn(id==='pause'?'Resume':'Back to shop','back',false,'action')
+ $('#panel').innerHTML=html+btn('Back to shop','back',false,'action')
 }
 function rush(){
  g.rush=60;open();sound('unlock');toast('Rush Hour!   2× sales');save()
@@ -379,7 +408,22 @@ function bind(){
  if(id.startsWith('buy')){
  let price=upgradePrice(g,i)
  if(g.cash>=price&&g.up[i]<6){g.cash-=price;g.up[i]++;open('up')}
- }else if(id==='earn')open('diamonds')
+ }else if(id==='play')open()
+ else if(id==='tut'){tutBack=menu==='pause'?'pause':'home';tutStep=0;open('tutorial')}
+ else if(id==='tutPrev'){tutStep=Math.max(0,tutStep-1);open('tutorial')}
+ else if(id==='tutNext'){tutStep=Math.min(tutSteps.length-1,tutStep+1);open('tutorial')}
+ else if(id==='tutExit')open(tutBack)
+ else if(id==='exit'){save();open('home')}
+ else if(id==='resetAsk'){tutBack=menu==='pause'?'pause':'home';open('reset')}
+ else if(id==='resetNo')open(tutBack)
+ else if(id==='resetYes'){
+ const keep={music:g.music,sfx:g.sfx}
+ g=Object.assign(newGame(),keep)
+ sim=createSim(g,{refresh,toast,sound,celebrate,pop})
+ art.draw(sim.state,time,0);bubbles(0);save();open()
+ toast('Fresh shop started!')
+ }
+ else if(id==='earn')open('diamonds')
  else if(id==='goals')open('goal')
  else if(id.startsWith('go')){sim.travel(i);open();save()}
  else if(id==='watch')watch()
@@ -411,7 +455,7 @@ function bind(){
  addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return
  audio.unlock()
- if(e.code==='KeyP'&&!e.repeat&&!advert)open(menu?'':'pause')
+ if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat&&!advert&&menu!=='home')open(menu?'':'pause')
  if(/^(Arrow|Key[WASD])/.test(e.code)){e.preventDefault();if(live)keys.add(e.code)}
  })
  addEventListener('keyup',e=>keys.delete(e.code))
@@ -439,8 +483,9 @@ async function start(){
  await Promise.all([platform(),document.fonts.load('20px Sunny')])
  art.setup();resize()
  audio=new SoundEngine(g)
- sim=createSim(g,{refresh,toast,sound,celebrate,pop})
- bind();event('loadingStop');status();$('#boot').hidden=true
+  sim=createSim(g,{refresh,toast,sound,celebrate,pop})
+ art.draw(sim.state,0,0);bubbles(0)
+ bind();event('loadingStop');open('home');$('#boot').hidden=true
  requestAnimationFrame(frame)
 }
 start().catch(e=>{console.error(e);set('#boot',/webgl/i.test(e.message)?'WebGL 2 is unavailable. Check browser graphics settings and reload.':'The shop could not open. Reload to try again.')})

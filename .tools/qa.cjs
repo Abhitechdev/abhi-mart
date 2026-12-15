@@ -13,7 +13,7 @@ p.on("crash",()=>{errors.push("CRASH");console.log("CRASH")})
 p.on("console",m=>{if(m.type()==="error")console.log("console",m.text().slice(0,120))})
 await p.route("**/*",r=>r.fulfill({contentType:"text/html",body:r.request().url().endsWith("seed")?"<body/>":body}))
 const url="https://mart.test/"
-const ready=async()=>{await p.waitForSelector("#boot",{state:"hidden"});await p.waitForFunction(()=>document.querySelector("#guide").textContent!=="")}
+const ready=async()=>{await p.waitForSelector("#boot",{state:"hidden"});await p.waitForFunction(()=>document.querySelector("#guide").textContent!=="");if(await p.isVisible("[data-act=play]"))await p.click("[data-act=play]")}
 const read=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("SunnyMart.3")))
 const hit=async s=>p.click(s.startsWith("#")?s:"[data-act="+s+"]")
 const disabled=s=>p.isDisabled(s.startsWith("#")?s:"[data-act="+s+"]")
@@ -192,6 +192,13 @@ await hit("#rush");assert(await disabled("free"));assert(!await disabled("spend"
 assert.equal((await read()).gems,3);assert.equal((await read()).rush,60)
 await hit("#pause");let frozen=await read();await p.waitForTimeout(350);await close();await hit("#pause")
 let resumed=await read();console.log("Pause duration delta",resumed.time-frozen.time,"Rush free, cooldown and gems PASS")
+await hit("tut");assert((await panel()).includes("Step 1 of 5"))
+await hit("tutNext");assert((await panel()).includes("Step 2 of 5"))
+await hit("tutPrev");assert((await panel()).includes("Step 1 of 5"))
+await hit("tutExit");assert.equal(await name(),"Store paused")
+await hit("exit");assert((await panel()).includes("Continue Game"))
+await hit("play");assert(await p.isHidden("#overlay"))
+console.log("Start menu, step-by-step tutorial, pause and exit PASS")
 assert.deepEqual(errors,[]);console.log("ALL PASS")
 }
 }

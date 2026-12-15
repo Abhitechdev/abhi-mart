@@ -14,7 +14,7 @@ assert.deepEqual(html,fs.readFileSync('Abhi-Mart-CrazyGames/index.html'))
  const calls=window.calls=[]
  window.CrazyGames={SDK:{async init(){calls.push('init')},game:{settings:{muteAudio:true},addSettingsChangeListener(f){window.mute=f},loadingStart(){calls.push('load')},loadingStop(){calls.push('loaded')},gameplayStart(){calls.push('start')},gameplayStop(){calls.push('stop')},happytime(){calls.push('happy')}},data:{setItem(k,v){sessionStorage.setItem(k,v)},getItem(k){return sessionStorage.getItem(k)}},ad:{requestAd(){throw Error('Unexpected ad')}}}}
  })
- const ready=()=>p.waitForSelector('#boot',{state:'hidden',timeout:20000})
+ const ready=async()=>{await p.waitForSelector('#boot',{state:'hidden',timeout:20000});if(await p.isVisible('[data-act=play]'))await p.click('[data-act=play]')}
  const snap=async name=>p.screenshot({path:'.tools/'+name+'.png'})
  const state=()=>p.evaluate(()=>JSON.parse(sessionStorage.getItem('SunnyMart.3')))
  const wait=s=>p.waitForFunction(s,null,{timeout:26000})

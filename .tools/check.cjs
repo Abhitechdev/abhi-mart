@@ -8,6 +8,7 @@ const {chromium}=require('playwright-core'), {pathToFileURL}=require('url'),asse
  p.on('console',m=>{if(m.type()==='error')console.log(m.text())})
  await p.goto(pathToFileURL(process.cwd()+'/index.html').href)
  await p.waitForSelector('#boot',{state:'hidden',timeout:10000})
+ await p.click('[data-act=play]')
  const shot=async name=>{await p.waitForTimeout(500);await p.screenshot({path:'.tools/'+name+'.png'})}
  await shot('first')
  console.log('first',await p.locator('#guide').textContent())
@@ -25,6 +26,7 @@ const {chromium}=require('playwright-core'), {pathToFileURL}=require('url'),asse
  console.log(g.cash,g.up,g.rush,g.stores[0].hero)
  assert.equal(g.up[1],1);assert(g.rush>0)
  await p.reload();await p.waitForSelector('#boot',{state:'hidden'})
+ await p.click('[data-act=play]')
  await shot('restored')
  await p.click('#pause')
  assert.equal((await read()).up[1],1)
