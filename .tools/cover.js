@@ -45,7 +45,7 @@ export function portrait(width,height){
  let title=i?'MART':'ABHI'
  p.save();p.translate(0,(i-.5)*size*.852)
  p.font=size+'px Sunny';p.letterSpacing=(size*.055)+'px'
- p.scale(width*(wide?.44:.81)/p.measureText(title).width,1.1)
+ p.scale(Math.min(1.12,width*(wide?.42:.78)/p.measureText(title).width),1.1)
  for(let [off,w,c] of [[.092,.153,'#102652'],[.042,.157,'#142754'],[0,.13,'#142754'],[0,.059,'#fff9dc']]){
  p.lineWidth=size*w;p.strokeStyle=c;p.strokeText(title,0,off*size)
  }
