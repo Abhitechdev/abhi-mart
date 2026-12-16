@@ -1,3 +1,6 @@
 .tools/node_modules/
 .tools/*.png
 .tools/test-*.html
+.tools/*-frames.jpg
+Portal/*-Details.zip
+Portal/Sunny-Mart/

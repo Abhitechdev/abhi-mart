@@ -1,0 +1,51 @@
+ABHI MART | CRAZYGAMES BASIC LAUNCH
+
+GAME UPLOAD
+
+Game name           Abhi Mart
+Game file           Abhi-Mart-CrazyGames.zip
+Engine              HTML5 (Three.js)
+Progress saving     CrazyGames SDK Data Module
+Online multiplayer  No
+SDK audio muting    Yes
+
+Upload the game ZIP as it is. If your draft still shows the earlier three-market
+game, use Upload new version and repeat Preview with this ZIP.
+
+GAME DETAILS
+
+Category            Simulation
+Suggested tags      1 Player, Shopping, 3D, Management, Business
+Description         Paste the contents of Description.txt
+Controls            Paste the contents of Controls.txt
+
+Tools used
+Choose the available options that match the tools used for this project.
+The game uses JavaScript, Three.js, WebGL and Web Audio. OpenAI Codex assisted
+with development. OpenAI image generation supplied the cover artwork.
+The previews use the game renderer and FFmpeg.
+
+Optional fields
+Leave Google Play, iOS, Steam and download counts blank unless you have
+published listings and verified numbers. Leave Marketing creatives URL blank
+unless you have a shareable link for the marketing assets.
+
+COVER IMAGES
+
+Landscape           Cover-Landscape-1920x1080.jpg
+Portrait            Cover-Portrait-800x1200.jpg
+Square              Cover-Square-800x800.jpg
+
+PREVIEW VIDEOS
+
+Landscape           Preview-Landscape-1920x1080.mp4
+Portrait            Preview-Portrait-1080x1620.mp4
+
+Upload each image and video in its own field. Both clips are silent and
+run for 16 seconds.
+
+FINAL CHECK
+
+Use Preview to confirm the title, ten markets, fullscreen layout, sound
+controls and saved progress after a reload. Confirm the fullscreen checkbox
+after testing it. Test on a phone before declaring mobile support.

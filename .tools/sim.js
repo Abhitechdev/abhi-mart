@@ -1,22 +1,41 @@
-import {layouts,stockZ,names,places,cos,sin} from './art.js'
+import {layouts,stockZ,names,places,cos,sin,department,itemName} from './art.js'
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),D=(a,x,z)=>Math.hypot(a.x-x,a.z-z)
 const day=()=>new Date().toISOString().slice(0,10)
-export const cost=[[0,50,400,950],[0,200,1400,3200],[0,450,3000,7000]],staffCost=[[150,280],[500,900],[1000,1800]],branch=[0,3500,10000],upnames=['Move speed','Carry capacity','Sale value','Staff speed']
+export function newDaily(count){
+ const today=day()
+ return {day:today,sales:0,done:false,featured:Math.floor(Date.parse(today)/86400000)%count,delivered:false}
+}
+export const cost=[[0,50,400,950],[0,200,1400,3200],[0,450,3000,7000],...Array.from({length:7},(_,i)=>[0,550+i*95,3400+i*610,7500+i*920])],staffCost=[[150,280],[500,900],[1000,1800],...Array.from({length:7},(_,i)=>[1150+i*175,2100+i*245])],branch=[0,3500,10000,14500,19000,23500,28500,34000,40000,47500],upnames=['Move speed','Carry capacity','Sale value','Staff speed']
 export function store(loc=0){
- return {loc,depts:1,stock:[5,0,0,0],supply:[10,10,10,10],delivery:5,special:4+loc,remaining:6,nextOrder:0,due:0,tips:0,scan:0,
+ return {loc,depts:1,stock:[5,0,0,0],supply:[10,10,10,10],delivery:5,special:4+loc%3,remaining:6,kiosks:0,stars:0,sold:Array(9).fill(0),orders:0,order:null,streak:0,best:0,vips:0,nextOrder:0,due:0,tips:0,scan:0,
  hero:{style:0,x:loc===2?0:-2.76*layouts[loc].side,z:-1.51,face:.52,count:0,type:0},staff:[],customers:[],spawn:1,guide:0,serial:0,vip:180,sales:0}
 }
 export function newGame(){
- return {version:3,loc:0,stores:[store()],cash:60,gems:0,stamp:0,xp:0,level:1,sales:0,stocked:0,earned:0,quest:0,up:[0,0,0,0],music:true,sfx:true,rush:0,free:0,won:false,daily:{day:day(),sales:0,done:false},time:0}
+ return {version:3,loc:0,stores:[store()],cash:60,gems:0,stamp:0,xp:0,level:1,sales:0,stocked:0,earned:0,quest:0,up:[0,0,0,0],music:true,sfx:true,rush:0,free:0,won:false,daily:newDaily(1),time:0}
 }
 export const need=g=>100+g.level*50
 export const upgradePrice=(g,i)=>Math.round([40,60,95,120][i]*1.78**g.up[i]/5)*5
 export const has=(s,id)=>s.staff.some(a=>a.style===id)
-export const isComplete=g=>g.stores.length===3&&g.stores.every(s=>s.depts===4&&has(s,1)&&has(s,2))
+export const isComplete=g=>g.stores.length===places.length&&g.stores.every(s=>s.depts===4&&s.kiosks===2&&has(s,1)&&has(s,2))
+export const standCost=(s,i)=>i===0?240+s.loc*220:750+s.loc*410
+export function missions(s){
+ const i=s.loc,t=s.sold
+ const sideGoals=[
+ ['Sell van fruit',t[4]+t[5]+t[6],4],['Sales without a walkout',s.best,15],['Serve a VIP',s.vips,1],
+ ['Sell cocoa',t[2],8],['Sell cookies',t[3],6],['Sales without a walkout',s.best,25],
+ ['Sell van fruit',t[4]+t[5]+t[6],10],['Serve VIPs',s.vips,2],['Sell cheese',t[2],12],['Sell cake',t[3],15]
+ ]
+ return [['Sell '+itemName(i,0).toLowerCase(),t[0],6+i],sideGoals[i],['Complete express orders',s.orders,1+Math.floor(i/4)]]
+}
+export const stars=s=>Number(!!(s.stars&1))+Number(!!(s.stars&2))+Number(!!(s.stars&4))
+export function offer(s){
+ const item=(s.orders+s.loc)%s.depts
+ return {item,goal:4+Math.min(3,Math.floor(s.orders/2)),left:60,done:0,bonus:130+110*s.loc+Math.min(200,s.orders*20)}
+}
 export function padsFor(s){
  const {displays,zs,side}=layouts[s.loc],c=cost[s.loc],sc=staffCost[s.loc]
  const list=[]
- if(s.depts<4)list.push({x:displays[s.depts],z:zs[s.depts],label:['','Bananas','Dairy','Bakery'][s.depts],price:c[s.depts],id:0})
+ if(s.depts<4)list.push({x:displays[s.depts],z:zs[s.depts],label:department(s.loc,s.depts),price:c[s.depts],id:0})
  if(!has(s,1))list.push({x:6.74*side,z:.09,label:'Cashier',price:sc[0],id:1})
  if(!has(s,2))list.push({x:-6.42*side,z:1.02,label:'Stocker',price:sc[1],id:2})
  return list
@@ -24,10 +43,10 @@ export function padsFor(s){
 export function job(g){
  const units=g.stores,departments=Math.max(...units.map(s=>s.depts))
  let jobs=[
- ['Stock 5 items',g.stocked,5],['Collect $80',g.earned,80],['Open bananas',departments-1,1],
+ ['Stock 5 items',g.stocked,5],['Collect $80',g.earned,80],['Open aisle 2',departments-1,1],
  ['Hire a cashier',+units.some(s=>has(s,1)),1],['Serve 25 shoppers',g.sales,25],
- ['Hire a stocker',+units.some(s=>has(s,2)),1],['Open dairy',departments-2,1],
- ['Make 75 sales',g.sales,75],['Open the bakery',departments-3,1],['Open Palm Bay',units.length-1,1],
+ ['Hire a stocker',+units.some(s=>has(s,2)),1],['Open aisle 3',departments-2,1],
+ ['Make 75 sales',g.sales,75],['Open aisle 4',departments-3,1],['Open Palm Bay',units.length-1,1],
  ['Make 200 sales',g.sales,200],['Open Maple Hill',units.length-2,1]]
  let [title,value,goal]=jobs[g.quest]||['Serve '+(300+100*(g.quest-jobs.length))+' shoppers',g.sales,300+100*(g.quest-jobs.length)]
  return {title,value:clamp(value,0,goal),goal,bonus:Math.min(180,20+g.quest*10)}
@@ -40,15 +59,22 @@ function shopper(s,vip=false){
  type=0
  for(let i=1;i<s.depts;i++)if(s.stock[i]>s.stock[type])type=i
  }else{
+ if(s.order&&s.serial%3!==1)type=s.order.item
+ else for(let tries=0;tries<4;tries++){
  const next=s.nextOrder
- if(next===s.depts&&s.remaining>0){
- type=s.special;s.remaining--;s.nextOrder=0
+ s.nextOrder=(next+1)%(s.depts+1+s.kiosks)
+ if(next<s.depts){type=next;break}
+ if(next===s.depts){
+ if(s.remaining){type=s.special;s.remaining--;break}
  }else{
- type=next<s.depts?next:0
- s.nextOrder=type+1
+ const ingredient=next-s.depts-1
+ if(ingredient<s.kiosks&&s.stock[ingredient]>0){s.stock[ingredient]--;type=7+ingredient;break}
  }
  }
- s.customers.push({x:-1.4*layouts[s.loc].side,z:6.64,style:3+s.serial++%6,vip,type,state:'enter',wait:0,picked:false,face:Math.PI})
+ type??=0
+ }
+ const street=type>=7
+ s.customers.push({x:(street?(type===7?-4.95:4.95):-1.4)*layouts[s.loc].side,z:street?8.2:6.64,style:3+s.serial++%6,vip,type,state:street?'street':'enter',wait:0,picked:false,face:Math.PI})
 }
 function blocks(s){
  const {xs,displays,zs,side,till}=layouts[s.loc]
@@ -152,7 +178,7 @@ export function createSim(g,events){
  if(cool<=0&&a.count&&D(a,xs[i],stockZ)<1.35&&a.type!==i){s.supply[a.type]=Math.min(10,s.supply[a.type]+a.count);a.count=0}
  if(a.count&&a.type===i&&Math.abs(a.x-displays[i])<1.55&&Math.abs(a.z-zs[i])<1.49&&cool<=0){
  let n=Math.min(a.count,10-s.stock[i])
- if(n){s.stock[i]+=n;g.stocked+=n;pop(displays[i],zs[i],'+'+n+' '+names[i],'#fff6ad');sound('stock');s.guide=Math.max(2,s.guide)}
+ if(n){s.stock[i]+=n;g.stocked+=n;pop(displays[i],zs[i],'+'+n+' '+itemName(s.loc,i),'#fff6ad');sound('stock');s.guide=Math.max(2,s.guide)}
  s.supply[i]=Math.min(10,s.supply[i]+a.count-n)
  a.count=0;cool=.14
  }
@@ -197,8 +223,16 @@ export function createSim(g,events){
  let line=s.customers.filter(c=>c.state==='queue').sort((a,b)=>a.ticket-b.ticket)
  for(let c of s.customers){
  let i=c.type,speed=(c.vip?2.58:1.91)*fast,qty=c.vip?3:1
- if(c.state==='enter'){
- if(go(c,-1.4*side,4.09,speed,dt,walls))c.state='shop'
+ if(c.state==='street'){
+ if(go(c,(i===7?-4.95:4.95)*side,7.18,speed,dt,walls)){
+ c.face=Math.PI;c.walk=false;c.wait+=dt
+ if(c.wait>.55){c.picked=true;c.state='enter';c.wait=0}
+ }
+ }else if(c.state==='enter'){
+ if(go(c,-1.4*side,4.09,speed,dt,walls)){
+ if(i>=7){c.state='queue';c.ticket=s.serial++;c.joy=.95}
+ else c.state='shop'
+ }
  }else if(c.state==='shop'){
  const special=i>=4
  let waiting=s.customers.filter(b=>b.state==='shop'&&(special?b.type>=4:b.type===i)).indexOf(c)
@@ -211,7 +245,7 @@ export function createSim(g,events){
  if((special||s.stock[i]>=qty)&&c.wait>.53){
  if(!special)s.stock[i]-=qty
  c.picked=true;c.joy=.95;c.state='queue';c.ticket=s.serial++;c.wait=0
- }else if(c.wait>=(c.vip?24:16)){c.state='exit';c.missed=true}
+ }else if(c.wait>=(c.vip?24:16)){c.state='exit';c.missed=true;s.streak=0}
  }
  }else if(c.state==='queue'){
  c.joy=Math.max(0,(c.joy||0)-dt)
@@ -224,9 +258,17 @@ export function createSim(g,events){
  if(!rate)s.scan=0
  else s.scan+=dt*rate
  if(s.scan>=1){
- let amount=Math.round([9,14,23,31,12,15,18][i]*(1+.16*g.up[2])*(1+s.loc*.46)*fast)*(c.vip?15:1)
+ let amount=Math.round([9,14,23,31,12,15,18,38,55][i]*(1+.16*g.up[2])*(1+s.loc*.46)*(1+.05*stars(s))*fast)*(c.vip?15:1)
  s.due+=amount;s.tips+=c.vip?2:0;g.sales++;s.sales++;g.daily.sales++;s.scan=0
- if(i>=4&&++g.stamp>=6){
+ s.sold[i]++;s.best=Math.max(s.best,++s.streak)
+ if(c.vip)s.vips++
+ if(s.order&&s.order.item===i&&++s.order.done>=s.order.goal){
+ const bonus=s.order.bonus;s.order=null;s.orders++;g.cash+=bonus;g.gems++
+ const daily=g.daily.featured===s.loc&&!g.daily.delivered
+ if(daily){g.daily.delivered=true;g.gems+=2}
+ sound('level');toast('Express order! +$'+bonus+(daily?' · +3 diamonds':' · +1 diamond'))
+ }
+ if(i>=4&&i<=6&&++g.stamp>=6){
  g.stamp=0;g.gems++;sound('level');toast('6 van sales · +1 diamond')
  }
  sound('sale');pop(3.65*side,2.95,'+$'+amount,'#b1ff78')
@@ -241,7 +283,7 @@ export function createSim(g,events){
  s.customers=s.customers.filter(c=>!c.gone)
  }
  function tick(dt,x=0,z=0){
- if(g.daily.day!==day())g.daily={day:day(),sales:0,done:false}
+ if(g.daily.day!==day())g.daily=newDaily(g.stores.length)
  g.time+=dt;g.rush=Math.max(0,g.rush-dt);g.free=Math.max(0,g.free-dt)
  s.delivery+=dt
  if(s.delivery>=30)s.delivery-=30
@@ -250,12 +292,29 @@ export function createSim(g,events){
  s.supply.fill(10);sound('delivery');pop(-7.05*side,2.88,'+6 '+names[s.special],'#fff5a3')
  }
  if(Math.floor(g.time)!==Math.floor(g.time-dt))s.supply=s.supply.map(n=>Math.min(10,n+1))
+ if(s.order&&(s.order.left-=dt)<=0){s.order=null;toast('Time up · Retry free in Missions')}
  player(dt,x,z);staff(dt);shop(dt)
+ if(s.stars!==7)missions(s).forEach(([,value,goal],i)=>{
+ if((s.stars&(1<<i))||value<goal)return
+ s.stars|=1<<i
+ const bonus=75*(s.loc+1)
+ g.cash+=bonus;g.gems++;sound('level');toast('★ '+places[s.loc]+' +5% sales · +$'+bonus+' · +1 diamond')
+ })
  let q=job(g)
  if(q.value===q.goal){g.cash+=q.bonus;g.gems++;g.quest++;sound('level');toast('Objective complete!   +$'+q.bonus+'   +1 diamond')}
  if(g.daily.sales>=30&&!g.daily.done){g.daily.done=true;g.gems+=5;toast('Daily bonus!   +5 diamonds');sound('level')}
  }
+ function startOrder(){
+ if(s.order)return false
+ s.order=offer(s);sound('unlock');return true
+ }
+ function openStand(i){
+ if(i!==s.kiosks||i>=2||s.depts<2+i||g.cash<standCost(s,i))return false
+ g.cash-=standCost(s,i);s.kiosks++
+ sound('unlock');celebrate();toast(names[i+7]+' open!');return true
+ }
  function travel(i){
+ if(!Number.isInteger(i)||i<0||i>=places.length)return
  if(!g.stores[i]){
  if(g.cash<branch[i]||!g.stores[i-1])return
  g.cash-=branch[i];g.stores.push(store(i));celebrate()
@@ -263,5 +322,5 @@ export function createSim(g,events){
  g.loc=i;sync();toast(places[i]+' is open!')
  }
  sync()
- return {tick,target,travel,sync,get state(){return s},get pads(){return pads},get hold(){return hold},get progress(){return padTime},get action(){return action}}
+ return {tick,target,travel,sync,openStand,startOrder,get state(){return s},get pads(){return pads},get hold(){return hold},get progress(){return padTime},get action(){return action}}
 }

@@ -1,0 +1,7 @@
+Use WASD or the arrow keys to move. You can also click or tap a destination, or drag to steer.
+Walk up to a crate along the back wall to pick up stock. Carry it to the matching stand.
+Stand by the checkout to scan purchases. Walk onto the green cash mat to collect payments.
+Stand on a green + pad to open a department or hire a worker.
+Select Shops to open a juice stand or gelato cart. Select Missions to start an express order or check your stars.
+Select the van or diamond counter to see deliveries and rewards. Use the map to switch stores.
+Press P or select the pause button to pause and resume.

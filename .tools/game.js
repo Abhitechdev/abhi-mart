@@ -1,5 +1,5 @@
 import * as art from './art.js'
-import {newGame,createSim,job,need,upnames,upgradePrice,branch,has,isComplete} from './sim.js'
+import {newGame,createSim,job,need,upnames,upgradePrice,branch,has,isComplete,missions,stars,standCost,offer} from './sim.js'
 import {SoundEngine} from './sound.js'
 import {readSave,writeSave} from './save.js'
 const $=s=>document.querySelector(s),view=$('#world'),fx=$('#fx'),ctx=fx.getContext('2d'),TAU=Math.PI*2
@@ -118,7 +118,7 @@ function reaction(c){
  if(c.wait>=13)return 'angry'
  return c.wait>=8?'sweat':'worry'
  }
- return c.state==='enter'||c.state==='shop'?'item':null
+ return c.state==='street'||c.state==='enter'||c.state==='shop'?'item':null
 }
 // Vector faces keep expressions consistent on devices without a color emoji font.
 function face(mood){
@@ -193,7 +193,12 @@ function characterTags(s){
  if(mood!=='item')face(mood)
  else{
  if(c.vip){text('×3',12,0,14/u,'#814407',false);ctx.translate(-11,0)}
- if(!c.type){circle(0,1,8,'#f5322f');circle(2,-7,3,'#71b424')}
+ const kind=art.product(s.loc,c.type)
+ if(kind>=7){
+ ctx.font='19px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(art.symbols[kind],0,0)
+ }
+ else if(!c.type){circle(0,1,8,'#f5322f');circle(2,-7,3,'#71b424')}
  else if(c.type===1){ctx.beginPath();ctx.arc(-2,-4,10,0,2.2);ctx.strokeStyle='#ffbf00';ctx.lineWidth=6;ctx.stroke()}
  else if(c.type===2){ctx.fillStyle='#50b6ec';ctx.fillRect(-6,-9,12,18);ctx.fillStyle='white';ctx.fillRect(-6,-4,12,6)}
  else if(c.type===4){circle(0,1,9,'#ff860b');circle(-3,-2,2,'#ffe299');circle(3,-8,3,'#54ae34')}
@@ -218,6 +223,10 @@ function bubbles(dt){
  for(const [px,pz,py,rx,ry] of [[-10.1,art.vanZ(s.delivery),1.24,50,70],[-7.05*side,2.88,.69,34,34]]){
  let [x,y]=art.project(px,pz,py)
  hitboxes.push({x,y,rx:rx*u,ry:ry*u,info:true})
+ }
+ for(let i=0;i<s.kiosks;i++){
+ const [x,y]=art.project((i?4.95:-4.95)*side,6.19,1.12)
+ hitboxes.push({x,y,rx:58*u,ry:44*u,info:'stands'})
  }
  for(let i=0;i<s.depts;i++){
  let [x,y]=art.project(xs[i],art.stockZ,1)
@@ -253,10 +262,10 @@ function bubbles(dt){
  let hint=''
  if(a.count){
  arrow(displays[a.type],zs[a.type],1.62,'Stock here',displays[a.type],zs[a.type]-1.22)
- hint=(s.guide<2?'Step 2/4 · ':'')+art.names[a.type]+'   '+a.count+' / '+(4+g.up[1])
+ hint=(s.guide<2?'Step 2/4 · ':'')+art.itemName(s.loc,a.type)+'   '+a.count+' / '+(4+g.up[1])
  }else if(s.guide<2){
  arrow(xs[0]-1.4*side,art.stockZ+.62,1.05,'Pick up',xs[0],-2.32)
- hint='Step 1/4 · '+(w<600?'Tap the apples or drag to walk':'Click the apple crate or move with WASD')
+ hint=s.loc>=3?'Pick up '+art.itemName(s.loc,0).toLowerCase()+' at the back':'Step 1/4 · '+(w<600?'Tap the apples or drag to walk':'Click the apple crate or move with WASD')
  }else if(s.due&&(s.guide===2||s.due>90)){
  arrow(...bank,1.21,'Collect',...bank);hint=(s.guide===2?'Step 4/4 · ':'')+'Walk over the cash'
  }else if(s.guide===2){
@@ -266,7 +275,10 @@ function bubbles(dt){
  }else if(sim.hold)hint=sim.hold.price>g.cash?'Need $'+(sim.hold.price-g.cash)+' more':'Stay on the pad to buy'
  else if(g.rush)hint='Rush Hour · double sales!'
  else if(s.delivery>=5&&s.delivery<9)hint='Van delivery · '+art.names[s.special]
- else if(s.depts===1)hint='Next · Stand on the green banana pad'
+ else if(s.depts===1)hint=s.loc===0?'Next · Stand on the green banana pad':'Open '+art.department(s.loc,1)+' on the green pad'
+ else if(s.kiosks===0&&g.cash>=standCost(s,0))hint='Open a juice stand in Shops'
+ else if(s.kiosks===1&&s.depts>=3&&g.cash>=standCost(s,1))hint='Open a gelato cart in Shops'
+ else if(!s.order&&s.orders===0&&s.guide>=3)hint='Tap Missions to start a 60s order'
  else hint=art.places[g.loc]+'  ·  '+s.sales+' sales'
  set('#guide',hint)
  for(let p of particles){
@@ -282,9 +294,13 @@ function bubbles(dt){
 }
 function set(id,msg){let el=$(id);if(el.textContent!==String(msg))el.textContent=msg}
 function hud(){
- set('#money','$'+g.cash);set('#gems',g.gems);set('#level',g.level)
+ set('#money','$'+(w<540&&g.cash>=100000?Math.floor(g.cash/1000)+'k':g.cash));set('#gems',g.gems);set('#level',g.level)
  let q=job(g)
- set('#objective',q.title+(q.goal>1?'  '+q.value+'/'+q.goal:''))
+ const s=sim.state,order=s.order
+ const task=g.quest>=12?missions(s).find((m,i)=>!(s.stars&(1<<i))):null
+ set('#missionTitle',order?'Express · '+Math.ceil(order.left)+'s':art.places[s.loc]+' · Missions')
+ set('#objective',order?art.itemName(s.loc,order.item)+'  '+order.done+'/'+order.goal:task?task[0].replace('Complete express orders','Express orders').replace('Sales without a walkout','Sales streak')+'  '+task[1]+'/'+task[2]:q.title+(q.goal>1?'  '+q.value+'/'+q.goal:''))
+ $('#stands').classList.toggle('ready',s.kiosks<2&&s.depts>=2+s.kiosks&&g.cash>=standCost(s,s.kiosks))
  $('#bar i').style.width=Math.min(100,g.xp/need(g)*100)+'%'
  set('#rushText',g.rush?'2×  '+Math.ceil(g.rush)+'s':'2× Rush')
  $('#rush').disabled=!!g.rush
@@ -295,12 +311,17 @@ function hud(){
 }
 
 function postcard(i){
- const art=[
+ if(i>=3){
+ const t=art.themes[i],hex=n=>'#'+n.toString(16).padStart(6,'0')
+ const mark=['🏔️','🌵','🌸','🏝️','🌆','🌾','🪐'][i-3]
+ return '<svg viewBox="0 0 96 66" aria-hidden="true"><rect width="96" height="66" fill="'+hex(t[0])+'"/><circle cx="77" cy="16" r="10" fill="#ffe787"/><path d="M0 44Q22 28 47 43T96 34V66H0Z" fill="'+hex(t[1])+'"/><path d="M0 53Q42 39 96 57V66H0Z" fill="'+hex(t[2])+'"/><text x="44" y="52" text-anchor="middle" font-size="44" font-family="Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,sans-serif">'+mark+'</text></svg>'
+ }
+ const pictures=[
  '<path fill="#83c84b" d="M0 41Q21 25 47 36T96 31V66H0Z"/><path fill="#57bcec" d="M50 38Q24 45 51 50T22 66H60Q82 54 55 49T57 38Z"/><g fill="#26984e"><circle cx="15" cy="35" r="14"/><circle cx="77" cy="38" r="17"/></g><path stroke="#774123" stroke-width="5" d="M15 36v18m62-16v18"/><g fill="#ff5840"><circle cx="11" cy="30" r="3"/><circle cx="20" cy="36" r="3"/><circle cx="71" cy="36" r="4"/><circle cx="83" cy="40" r="3"/></g>',
  '<path fill="#19bde0" d="M0 30H96V66H0Z"/><path fill="#fff2b4" d="M0 39Q33 36 54 51L96 59V66H0Z"/><path d="M22 57Q21 35 33 21" stroke="#ae6235" stroke-width="6" fill="none"/><path fill="#008866" d="M32 21Q9 8 2 30Q16 23 28 25Q10 29 11 42Q24 30 33 25Q43 28 53 38Q55 24 40 21L61 19Q49 6 36 18Q22-2 13 9Z"/><path stroke="white" stroke-width="2" d="M66 37h18m-26 6h9m7 5h14"/>',
  '<path fill="#9b5966" d="M0 45L33 8L54 35L72 17L96 44V66H0Z"/><path fill="#ffeeda" d="M21 21L33 8L46 25L33 20L29 25Z"/><path fill="#ffbd42" d="M0 39Q47 55 96 32V66H0Z"/><g fill="#d43b26"><path d="M69 4L88 42H50Z"/><path d="M18 18L35 51H1Z"/></g><path stroke="#7e3030" stroke-width="5" d="M69 37V54M18 46V60"/>'
  ]
- return '<svg viewBox="0 0 96 66" aria-hidden="true"><rect width="96" height="66" fill="'+['#a7e9fc','#76dbff','#ffa575'][i]+'"/><circle cx="73" cy="15" r="10" fill="#ffeb86"/>'+art[i]+'</svg>'
+ return '<svg viewBox="0 0 96 66" aria-hidden="true"><rect width="96" height="66" fill="'+['#a7e9fc','#76dbff','#ffa575'][i]+'"/><circle cx="73" cy="15" r="10" fill="#ffeb86"/>'+pictures[i]+'</svg>'
 }
 function diamondGuide(){
  const s=sim.state,eta=Math.ceil(s.delivery<5?5-s.delivery:35-s.delivery)
@@ -319,15 +340,20 @@ const tutSteps=[
  ['🧺','Stock the Stands','Carry crates to the matching display stand (0/10) so shoppers can fill their carts.'],
  ['🧾','Ring Up Shoppers','After taking items, shoppers wait at Checkout and get angry if left waiting! Stand by the register or cash mat to scan them.'],
  ['💵','Collect Cash & Hire Staff','Walk onto the green $ mat to collect bills. Stand on green + pads to unlock Bananas, Dairy, Bakery, and hire a Cashier & Stocker.'],
- ['👑','Van Specials, VIPs & Branches','Serve van fruits (6 sales = 1 diamond), look for ★ VIP shoppers (5× price, +2 diamonds), use 2× Rush, and open Palm Bay & Maple Hill!']
+ ['🥤','Shops & Missions','Open Shops to add juice and gelato stalls. Keep their ingredients stocked. Tap Missions to accept a 60-second order and earn stars at each market.'],
+ ['👑','Van Specials, VIPs & Branches','Serve van fruits (6 sales = 1 diamond), look for ★ VIP shoppers (5× price, +2 diamonds), use 2× Rush, and open all 10 markets!']
 ]
 function open(id=''){
  menu=id;$('#overlay').hidden=!id;status();hud()
  if(!id)return
- let html='',q=job(g),hasSave=g.sales>0||g.stocked>0||g.stores.length>1
+ $('#panel').scrollTop=0
+ const first=g.stores[0]
+ const hasSave=g.sales>0||g.stocked>0||g.stores.length>1||g.level>1||g.up.some(Boolean)||
+   first.depts>1||first.staff.length>0||first.hero.count>0||first.order||g.free>0||g.rush>0
+ let html='',q=job(g)
  const btn=(label,key,disabled=false,style='')=>'<button class="'+style+'" data-act="'+key+'" '+(disabled?'disabled':'')+'>'+label+'</button>'
  if(id==='home'){
- html='<h2>🛒 Abhi Mart</h2><p>'+(hasSave?'Level '+g.level+' · $'+g.cash+' · '+art.places[g.loc]:'Stock shelves, ring up shoppers, and grow your 3-store market empire!')+'</p>'+
+ html='<h2>🛒 Abhi Mart</h2><p>'+(hasSave?'Level '+g.level+' · $'+g.cash+' · '+art.places[g.loc]:'Stock shelves and serve shoppers across 10 markets. Can you earn all 30 stars?')+'</p>'+
  btn(hasSave?'Continue Game':'Start Game','play',false,'action')+
  btn('How to Play · Step by Step','tut')+
  (hasSave?btn('New Game','resetAsk'):'')+
@@ -341,7 +367,7 @@ function open(id=''){
  $('#panel').innerHTML=html;return
  }else if(id==='victory'){
  const ranks=g.up.reduce((a,b)=>a+b,0)
- html='<h2>🏆 Market Empire Complete!</h2><div class="tut-card"><span class="step-pill">All 3 Markets Maxed</span><div class="tut-icon">🛒</div><strong>You built Abhi Mart across Brookside, Palm Bay &amp; Maple Hill!</strong><p>Level '+g.level+' · '+g.sales+' sales · $'+g.earned+' earned<br>'+g.gems+' diamonds · Upgrades '+ranks+' / 24</p></div>'+
+ html='<h2>🏆 Market Empire Complete!</h2><div class="tut-card"><span class="step-pill">All 10 Markets Complete</span><div class="tut-icon">🛒</div><strong>All 60 shops open · '+g.stores.reduce((n,s)=>n+stars(s),0)+' / 30 stars!</strong><p>Level '+g.level+' · '+g.sales+' sales · $'+g.earned+' earned<br>'+g.gems+' diamonds · Upgrades '+ranks+' / 24</p></div>'+
  btn('Continue Endless Mode','back',false,'action')+
  btn('New Game','resetAsk')+
  btn('Exit to Menu','exit')
@@ -359,16 +385,35 @@ function open(id=''){
  let stats=['+'+Math.round(k*9.68)+'% walking speed',(4+k)+' boxes per trip','+'+(k*16)+'% per item','Rank '+k+' · Cashier and stocker']
  html+=btn('<span>'+n+'<small>'+stats[i]+'</small></span><span>'+(max?'Max':'$'+cost)+'</span>','buy'+i,max||cost>g.cash,'item')
  })
+ }else if(id==='stands'){
+ const s=sim.state
+ html='<h2>Street shops</h2><p>'+art.places[s.loc]+' · $'+g.cash+' available</p><div class="tut-card">Shoppers stop here on their way in. Each order uses one item from the matching shelf and pays at checkout.</div>'
+ for(let j=0;j<2;j++){
+ const price=standCost(s,j),owned=j<s.kiosks,ingredient=art.itemName(s.loc,j)
+ const need=s.kiosks<j?'Open Juice first':s.depts<j+2?'Open '+art.department(s.loc,j+1)+' first':''
+ html+=btn('<span>'+art.symbols[7+j]+' '+art.names[7+j]+'<small>'+ingredient+' · '+s.stock[j]+' in stock</small><small>'+(owned?s.sold[7+j]+' sales':need||'Ready to open')+'</small></span><b>'+(owned?'Open':'$'+price)+'</b>','stand'+j,owned||!!need||g.cash<price,'item branch'+(owned?' current':''))
+ }
+ html+='<p>Complete all 10 markets by opening all 6 shops and hiring both workers in each.</p>'
  }else if(id==='map'){
- html='<h2>Your markets</h2><p>$'+g.cash+' available · Only your current shop runs</p>'
+ html='<h2>Your markets</h2><p>'+g.stores.length+' / 10 markets · ★ '+g.stores.reduce((n,s)=>n+stars(s),0)+' / 30 · $'+g.cash+' available</p><div class="atlas">'
  art.places.forEach((n,i)=>{
  let s=g.stores[i],locked=!s&&(!g.stores[i-1]||g.cash<branch[i])
  const status=i===g.loc?'Here':s?'Visit':'$'+branch[i]
- let detail=s?s.sales+' sales · '+s.depts+' / 4 open':!g.stores[i-1]?'Open '+art.places[i-1]+' first':'+'+(i*46)+'% per sale'
- html+=btn(postcard(i)+'<span>'+n+'<small>'+detail+'</small></span><b>'+status+'</b>','go'+i,locked||g.loc===i,'item branch'+(g.loc===i?' current':''))
+ let detail=s?(s.depts+s.kiosks)+'/6 shops · '+s.staff.length+'/2 staff':!g.stores[i-1]?'Open '+art.places[i-1]+' first':'+'+(i*46)+'% per sale'
+ html+=btn(postcard(i)+'<span>'+n+'<small>'+detail+'</small><small>'+(s?'★ '+stars(s)+'/3 · '+s.sales+' sales':art.itemName(i,0)+' · '+art.itemName(i,3))+'</small></span><b>'+status+'</b>','go'+i,locked||g.loc===i,'item branch'+(g.loc===i?' current':''))
  })
+ html+='</div><p>Only the selected market runs. Open all shops and hire both workers in every market to win.</p>'
  }else if(id==='goal'){
- html='<h2>Market goals</h2><p>'+q.title+' · '+q.value+' / '+q.goal+'</p><p>Reward  +$'+q.bonus+' and 1 diamond</p><hr><p>Daily sales  '+Math.min(30,g.daily.sales)+' / 30</p><p>'+(g.daily.done?'5 diamonds earned today!':'Serve 30 shoppers for 5 diamonds')+'</p><p>Rewards are collected automatically.</p>'
+ const s=sim.state,a=s.order||offer(s)
+ html='<h2>Market goals</h2><div class="mission"><strong>'+art.places[s.loc]+' · '+stars(s)+' / 3 ★</strong>'
+ missions(s).forEach(([title,value,goal],i)=>{
+ const done=s.stars&(1<<i)
+ html+='<div class="task"><span>'+(done?'★ ':'☆ ')+title+'</span><b>'+(done?'Done':Math.min(value,goal)+' / '+goal)+'</b></div>'
+ })
+ html+='<small>Each star adds 5% to local sale prices, $'+75*(s.loc+1)+' and 1 diamond. A missed shopper breaks a streak.</small></div>'
+ html+='<div class="punch"><b>Express order · '+Math.ceil(a.left)+'s</b><p>Sell '+a.goal+' × '+art.itemName(s.loc,a.item)+' at checkout for $'+a.bonus+' and 1 diamond.</p>'
+ html+=s.order?'<strong>'+a.done+' / '+a.goal+' sold · Timer runs in this shop</strong>':btn('Start order · Free retry','startOrder',false,'action gold')
+ html+='<small>'+(g.daily.delivered?'Daily order complete · +2 bonus diamonds':'Today in '+art.places[g.daily.featured]+' · +2 diamonds on your first order')+'</small></div><p>'+q.title+' · '+q.value+' / '+q.goal+' · $'+q.bonus+' + 1 diamond</p><p>Daily sales  '+Math.min(30,g.daily.sales)+' / 30 · '+(g.daily.done?'5 diamonds earned':'Earn 5 diamonds')+'</p>'
  }else if(id==='rush'){
  html='<h2>Rush Hour</h2><p>Double prices and faster shoppers for 60 seconds. You also earn a rush every five levels.</p>'
  if(!canAds)html+=btn(g.free?'Free again in '+Math.ceil(g.free)+'s':'Start free rush','free',!!g.free,'action gold')
@@ -403,7 +448,7 @@ function watch(){
 }
 function bind(){
  document.addEventListener('pointerdown',()=>audio.unlock(),true)
- for(let id of ['goal','up','map','pause','rush','diamonds'])$('#'+id).onclick=()=>{if(live){sound('click');open(id)}}
+ for(let id of ['goal','up','map','pause','rush','diamonds','stands'])$('#'+id).onclick=()=>{if(live){sound('click');open(id)}}
  for(let id of ['sfx','music'])$('#'+id).onclick=()=>{
  if(platformMute)return toast('Sound is muted by CrazyGames')
  if(id==='music'&&!g.sfx){g.sfx=true;g.music=true}
@@ -434,6 +479,8 @@ function bind(){
  }
  else if(id==='earn')open('diamonds')
  else if(id==='goals')open('goal')
+ else if(id==='startOrder'){if(sim.startOrder()){open();save()}}
+ else if(id.startsWith('stand')){if(sim.openStand(i)){open();save()}}
  else if(id.startsWith('go')){sim.travel(i);open();save()}
  else if(id==='watch')watch()
  else if(id==='free'&&!g.free&&!canAds){g.free=300;rush()}
@@ -456,7 +503,7 @@ function bind(){
  let {sx,sy,drag}=pointer;pointer=null
  if(drag)return
  let hit=hitboxes.slice().reverse().find(o=>Math.abs(sx-o.x)<o.rx&&Math.abs(sy-o.y)<o.ry)
- if(hit?.info){open("diamonds");return}
+ if(hit?.info){open(hit.info===true?'diamonds':hit.info);return}
  if(hit)sim.target(hit.tx,hit.tz);else sim.target(...art.ground(sx,sy))
  }
  view.onpointercancel=()=>pointer=null
@@ -464,7 +511,10 @@ function bind(){
  addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return
  audio.unlock()
- if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat&&!advert&&menu!=='home')open(menu?'':'pause')
+ if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat&&!advert&&menu!=='home'){
+  if(menu==='reset'||menu==='tutorial')open(tutBack)
+  else open(menu?'':'pause')
+ }
  if(/^(Arrow|Key[WASD])/.test(e.code)){e.preventDefault();if(live)keys.add(e.code)}
  })
  addEventListener('keyup',e=>keys.delete(e.code))

@@ -5,16 +5,31 @@ const view=document.querySelector('#world')
 let renderer
 export const angle=.305, tilt=.735, sin=Math.sin(angle),cos=Math.cos(angle)
 const cube=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,12,9),leaf=new T.DodecahedronGeometry(.5,0),tube=new T.CylinderGeometry(.5,.5,1,16),cone=new T.CylinderGeometry(.41,.5,1,14),soft=new RoundedBoxGeometry(1,1,1,1,.13)
+const pyramid=new T.ConeGeometry(.5,1,10)
 const materials=new Map(),gloss=new T.MeshLambertMaterial(),textures=new Map()
 const white=0xfff9e9, dark=0x482829, brown=0xb46a38, gold=0xffbd17, red=0xf23b31, aqua=0x009d8e
-export const colors=[red,gold,0x64cdfa,0xde8136],names=["Apples","Bananas","Milk","Bread","Oranges","Grapes","Watermelon"]
-export const places=["Brookside","Palm Bay","Maple Hill"]
+export const colors=[red,gold,0x64cdfa,0xde8136,0xff8100,0x9844dc,0x008453,0x00bc91,0xff6992,0x544ecc,0x77bb22,0x996047,0xbc5a9e,0xe63550,0xf77d22,0xde911d,0xde5570,0x62a928,0xdfab19,0x219b84,0xff7699,0xf78164,0xb71946,0xff8122,0xf4a729,0xa45a36,0x8148b2]
+export const names=['Apples','Bananas','Milk','Bread','Oranges','Grapes','Watermelon','Juice','Gelato','Blueberries','Pears','Cocoa','Muffins','Strawberries','Carrots','Honey','Cake','Kiwi','Pineapple','Tea','Donuts','Peaches','Cherries','Pumpkins','Cheese','Cookies','Plums']
+export const symbols=['🍎','🍌','🥛','🍞','🍊','🍇','🍉','🥤','🍨','🫐','🍐','☕','🧁','🍓','🥕','🍯','🍰','🥝','🍍','🍵','🍩','🍑','🍒','🎃','🧀','🍪','🟣']
+export const places=['Brookside','Palm Bay','Maple Hill','Frost Peak','Sunstone','Petal Park','Coral Keys','Metro Glow','Hayfield','Star Harbor']
+export const catalog=[
+ [0,1,2,3],[0,18,19,20],[0,21,15,25],[9,10,11,12],[10,14,15,25],
+ [13,22,19,16],[18,17,2,20],[21,9,11,20],[0,23,24,25],[26,13,15,16]
+]
+export const product=(loc,i)=>i<4?catalog[loc][i]:i
+export const itemName=(loc,i)=>names[product(loc,i)]
+export const department=(loc,i)=>loc===0?['Apples','Bananas','Dairy','Bakery'][i]:itemName(loc,i)
 export const stockZ=-3.52
 // One plan per branch. All collision, signage, shopper routes and click targets use this data.
 export const layouts=[
  {xs:[-5.7,-2,1.6,5.25],displays:[-4.35,-1.3,1.75,4.8],zs:[.18,.18,.18,.18],side:1},
  {xs:[5.7,2,-1.6,-5.25],displays:[4.5,1.4,-1.7,-4.8],zs:[-.18,.34,.34,-.18],side:-1},
- {xs:[1.78,-1.78,5.63,-5.63],displays:[1.64,-1.64,5.04,-5.04],zs:[.48,.48,-.38,-.38],side:1}
+ {xs:[1.78,-1.78,5.63,-5.63],displays:[1.64,-1.64,5.04,-5.04],zs:[.48,.48,-.38,-.38],side:1},
+ ...[[1,3,0,2],[2,3,1,0],[3,1,0,2],[0,3,2,1],[2,0,1,3],[1,0,3,2],[2,1,3,0]].map((order,j)=>({
+   side:j%2?1:-1,xs:order.map(i=>[-5.63,-1.83,1.83,5.63][i]),
+   displays:order.map(i=>[-4.67,-1.55,1.55,4.67][i]),
+   zs:order.map(i=>.39*Math.sin((i+1)*1.5+j*1.9))
+ }))
 ].map(plan=>({...plan,till:[3.6*plan.side,2.95],bank:[5.92*plan.side,3.05]}))
 function group(parent,x=0,y=0,z=0){let g=new T.Group();g.position.set(x,y,z);parent.add(g);return g}
 function mesh(g,geo,c,x,y,z,w,h,d){
@@ -88,6 +103,42 @@ function fruit(g,i,x,y,z,s=1){
  }else if(i===6){
  orb(f,0x087c42,0,0,0,.412,.408,.482)
  for(let j=-1;j<=1;j++)orb(f,0x88d82e,j*.094,0,0,.039,.418-.041*Math.abs(j),.496-.038*Math.abs(j))
+ }else if(i===7||i===8||i===11||i===19){
+ cyl(f,colors[i],0,0,0,.31,.35)
+ cyl(f,white,0,.164,0,.34,.053)
+ if(i===7)cyl(f,red,.06,.27,0,.04,.24).rotation.z=-.21
+ else if(i===8){
+ orb(f,0xffd986,-.07,.21,0,.21);orb(f,0xff689a,.07,.21,.02,.2);orb(f,red,.014,.31,0,.075)
+ }else{
+ cyl(f,i===19?0x91d338:0x572817,0,.19,0,.245,.02)
+ orb(f,white,.155,.02,0,.16,.163,.07)
+ }
+ }else if(i===9||i===22){
+ for(let j of [-1,1]){orb(f,colors[i],j*.084,-.008,0,.235);cyl(f,0x487b21,j*.055,.139,0,.024,.19).rotation.z=j*.53}
+ if(i===9)orb(f,0x7185f1,0,.106,.04,.24)
+ }else if(i===14){
+ mesh(f,pyramid,0xff7314,0,0,0,.23,.4,.23).rotation.z=Math.PI
+ orb(f,0x52be42,0,.216,0,.14,.19,.11)
+ }else if(i===15||i===12){
+ cyl(f,i===15?0xffae19:0x934e35,0,0,0,.32,.29)
+ if(i===15){cyl(f,0xc46016,0,.185,0,.28,.08);cyl(f,0xfff5cc,0,0,0,.327,.103)}
+ else{orb(f,0xff99bb,0,.153,0,.376,.211,.37);orb(f,red,0,.269,0,.095)}
+ }else if(i===16||i===24){
+ box(f,i===16?0xffe099:0xffc61b,0,0,0,.32,.27,.31)
+ if(i===16){box(f,0xfe688b,0,0,0,.33,.055,.32);box(f,white,0,.137,0,.33,.077,.32);orb(f,red,0,.2,0,.128)}
+ else for(let j of [-1,1])orb(f,0xd89012,j*.065,j*.05,.154,.075)
+ }else if(i===20||i===25||i===17){
+ cyl(f,i===17?0x89512f:0xd89547,0,0,0,.36,.15)
+ cyl(f,i===17?0x98de2d:i===20?0xff87b0:0xffbc79,0,.078,0,.33,.04)
+ if(i===20)cyl(f,0x783120,0,.099,0,.105,.02)
+ else for(let j=0;j<5;j++)orb(f,0x77340e,Math.cos(j*1.257)*.093,.1,Math.sin(j*1.257)*.095,.044)
+ }else if(i>=10){
+ const col=i===13?0xff1745:i===18?0xffbf00:colors[i]
+ orb(f,col,0,0,0,.352,i===18?.43:.35,.34)
+ if(i===10)orb(f,0x94cd27,0,.141,0,.212)
+ if(i===23)for(let j of [-1,1])orb(f,0xff9d10,j*.095,0,.018,.21,.298,.368)
+ for(let j of [-1,1])orb(f,0x4cab2d,j*.052,.194,0,.089,i===18?.235:.129,.075).rotation.z=-j*.66
+ if(i===13)for(let j of [-1,0,1])orb(f,0xffe693,.074*j,.034*j,.163,.037)
  }else{
  orb(f,0xe78e35,0,.045,0,.32,.33,.56)
  for(let k=-1;k<=1;k++)orb(f,0xffd48f,0,.202,k*.105,.22,.04,.05).rotation.y=-.25
@@ -239,11 +290,105 @@ function lodge(g){
  }
  for(let j=0;j<23;j++)orb(g,j%2?0xffec7a:0xff9957,-8+j*.73,2.29-.29*Math.abs(Math.sin(j*Math.PI/6)),-4.08,.159)
 }
+// Exterior, trim, shop sign, two floor colors and the welcome mat.
+export const themes=[null,null,null,
+ [0xe7fbff,0x549cd9,0x1858a5,0x8ad2ed,0xe9fdff,'SNOW DAY'],
+ [0xf9ba67,0xe16b37,0x96402a,0xffc581,0xffdd97,'OASIS'],
+ [0xf7aec5,0xe95385,0x9a2461,0xffd2cf,0xffe7db,'BLOOM'],
+ [0x17c8cc,0x078c93,0x135887,0xffdb9c,0xffedad,'ISLAND'],
+ [0x434079,0x8548bf,0x41226b,0xc4b5fa,0x9edaf5,'DOWNTOWN'],
+ [0xb4d554,0x9c432e,0x376338,0xf7bd7e,0xfbd994,'FARM FRESH'],
+ [0x201648,0x3642ac,0x1d235f,0x969bfb,0xc8b8ff,'STARLIGHT']
+]
+function surround(g,loc){
+ for(let k=0;k<21;k++){
+ const x=k<9?(k-4)*2.52:k<16?10.33+(k%2)*.66:(k-18)*5.1
+ const z=k<9?-7.58-.78*Math.sin(k*9):k<16?(k-12)*2.48:11.2+.37*Math.cos(k)
+ const f=group(g,x,-.25,z)
+ f.scale.setScalar((.82+.22*Math.sin(2.8*k))*(k>=16?.63:1))
+ if(loc===3){
+  cyl(f,brown,0,.65,0,.46,1.3)
+  for(let j=0;j<3;j++){
+   const d=3.15-j*.63
+   mesh(f,pyramid,0x16747a,0,1.42+j*.93,0,d,2.35,d)
+   mesh(f,pyramid,white,0,1.76+j*.93,0,d*.8,1.94,d*.8)
+  }
+ }else if(loc===4){
+  if(k%3===0){
+   for(let j=0;j<3;j++)cyl(f,[0xcc5e34,0xff9156,0xc35433][j],0,.44+j*.83,0,3.8-j*.43,.9)
+  }else{
+   cyl(f,0x229859,0,1.47,0,.75,3)
+   for(let j of [-1,1]){
+    box(f,0x24934d,j*.54,1.03+j*.22,0,1.1,.43,.56)
+    cyl(f,0x41b853,j*.95,1.56+j*.22,0,.48,1.43)
+    orb(f,0xff3872,j*.95,2.29+j*.22,0,.44)
+   }
+  }
+ }else if(loc===5){
+  cyl(f,0x85453b,0,1.15,0,.51,2.38)
+  for(let j=0;j<6;j++)mesh(f,leaf,[0xff80ac,0xffd0db,0xffa8cc][j%3],Math.sin(j*2.4),2.14+.34*j,Math.cos(j*2.4),2.89,2.35,2.81)
+  orb(f,0xff3d41,0,1.76,1.39,.61,.88,.61)
+  cyl(f,gold,0,1.23,1.39,.14,.38)
+ }else if(loc===6){
+  cyl(f,0xffe4a2,0,.01,0,3.69,.28)
+  if(k%3)palm(f,0,0,1.07)
+  else{
+   for(let j=0;j<5;j++)cyl(f,j%2?white:red,0,.39+j*.73,0,1.42-j*.1,.76)
+   cyl(f,0xffeb64,0,4.07,0,1.18,.79)
+   mesh(f,pyramid,red,0,4.84,0,1.89,.89,1.89)
+  }
+ }else if(loc===7){
+  const h=3+k%4
+  box(f,k%2?0x271e51:0x40549c,0,h/2,0,2.65,h,2.72)
+  box(f,k%2?0xff59ba:0x23ebfa,0,h,0,2.8,.22,2.84)
+  for(let i=-1;i<=1;i++)for(let j=1;j<h;j++){
+   box(f,(i+j)%3?0x77e4ff:0xffaf46,i*.68,j,1.38,.36,.57,.05,false)
+   box(f,i%2?0xffea83:0xbdaaff,-1.33,j,i*.7,.05,.6,.36,false)
+  }
+ }else if(loc===8){
+  if(k%3===1){
+   cyl(f,0xf3d08b,0,1.73,0,2.15,3.46)
+   mesh(f,pyramid,red,0,4.1,0,2.92,1.81,2.92)
+   for(let i=0;i<2;i++)box(f,white,0,2.68,1.21,.42,3.78,.13).rotation.z=.6+i*Math.PI/2
+   orb(f,brown,0,2.68,1.47,.62)
+  }else{
+   for(let i=0;i<3;i++)box(f,0xffc340,(i%2)*.47,.34+i*.62,0,2.21,.65,1.49)
+   fruit(f,23,.33,.55,1.06,3.19)
+  }
+ }else{
+  const c=[0xff85be,0x49d5fa,0xffb232][k%3]
+  mesh(f,leaf,0x6650ce,0,.68,0,2.36,2.12,2.04)
+  orb(f,c,0,2.37,0,1.95)
+  cyl(f,0xffefbb,0,2.37,0,3.19,.119).rotation.z=.47
+  for(let j=0;j<3;j++)orb(f,white,j*1.23-1.66,1.43+j*.89,1.3,.21)
+ }
+ }
+}
+let kiosks=[]
+function streetShops(g,side){
+ kiosks=[7,8].map((id,i)=>{
+ const stand=group(g,(i?4.95:-4.95)*side,0,6.19),col=colors[id]
+ box(stand,col,0,.49,0,2.68,.97,1.2)
+ for(let x of [-1,1]){
+ cyl(stand,brown,1.16*x,1.21,-.44,.107,1.77)
+ cyl(stand,0x352538,.92*x,.2,.58,.51,.14).rotation.x=Math.PI/2
+ }
+ box(stand,0xffe199,0,.98,0,2.82,.14,1.36)
+ for(let j=-3;j<=3;j++)box(stand,j%2?col:white,j*.425,2.09,-.26,.43,.21,1.17).rotation.x=.17
+ for(let j=-1;j<=1;j++)fruit(stand,id,j*.68,1.32,.17,1.38)
+ const label=group(stand,0,2.01,.31);label.rotation.x=-.42
+ box(label,0x4a2343,0,0,0,1.94,.52,.12)
+ sign(label,names[id].toUpperCase(),0,0,.09,1.81,.43)
+ return batch(stand)
+ })
+}
 function building(g,loc){
- const wall=[0x24b8a0,0x0dacbb,0xa94c32][loc], trim=[red,0xff7338,0x792f33][loc]
- box(g,[0x92d451,0x2ebfd5,0xd4aa44][loc],0,-.5,0,100,.5,100,false)
+ const theme=themes[loc]
+ const wall=theme?.[1]??[0x24b8a0,0x0dacbb,0xa94c32][loc], trim=theme?.[2]??[red,0xff7338,0x792f33][loc]
+ box(g,theme?.[0]??[0x92d451,0x2ebfd5,0xd4aa44][loc],0,-.5,0,100,.5,100,false)
  if(loc===1)seaside(g)
  if(loc===2)orchard(g)
+ if(theme)surround(g,loc)
  box(g,0x8191a6,-10.23,-.23,0,3.22,.12,100,false)
  for(let j=-10;j<=10;j++)box(g,white,-11.55,-.16,j*2,.08,.03,.85,false)
  box(g,0xffe5bb,0,-.21,0,17.45,.32,12.5)
@@ -263,9 +408,9 @@ function building(g,loc){
  }
  box(g,0xa96239,0,-.145,0,16.45,.27,10.56,false)
  const woods=loc===2?[0xe89858,0xeaa862,0xe39554,0xf2b068,0xd98849]:[0xffcf89,0xffda96,0xffd18e,0xffce87,0xffd993]
- if(loc===1){
+ if(loc===1||theme){
  for(let j=0;j<10;j++)for(let i=0;i<16;i++)
- box(g,(i+j)%2?0x87e6df:0xfff5db,-7.6875+i*1.025,-.06,-4.68+j*1.04,1.015,.121,1.03,false)
+ box(g,theme?theme[3+((i+(loc%2?j:Math.floor(j/2)))%2)]:((i+j)%2?0x87e6df:0xfff5db),-7.6875+i*1.025,-.06,-4.68+j*1.04,1.015,.121,1.03,false)
  }else for(let j=0;j<18;j++)for(let i=-1;i<6;i++){
  let x=-8.2+i*3.17+(j%3)*1.05,l=Math.max(-8.2,x),r=Math.min(8.2,x+3.17)
  if(l>=r)continue
@@ -292,7 +437,7 @@ function building(g,loc){
  }
  const board=group(g,0,2.47,-4.01);board.rotation.x=-.45
  box(board,0x81442b,0,0,0,6.28,1.31,.22);box(board,0xfff1be,0,0,.1,6.15,1.2,.18)
- box(board,[0x087d70,0x07629b,0x9b2926][loc],0,0,.19,5.99,1.05,.08)
+ box(board,theme?.[2]??[0x087d70,0x07629b,0x9b2926][loc],0,0,.19,5.99,1.05,.08)
  if(loc===0){
  sign(board,'ABHI',-.72,0,.245,2.35,.95,'#ffda48')
  sign(board,'MART',1.24,0,.245,2.05,.95)
@@ -305,7 +450,7 @@ function building(g,loc){
  }
  for(let i of [-1,1]){box(g,trim,i*2.75,.65,5.13,.38,1.33,.4);orb(g,gold,i*2.75,1.39,5.13,.44)}
  box(g,wall,0,.008,5.45,5.1,.034,1.27)
- sign(g,['WELCOME','ALOHA','HARVEST'][loc],0,.033,5.53,3,.63,'#fff6c7','',true)
+ sign(g,theme?.[5]??['WELCOME','ALOHA','HARVEST'][loc],0,.033,5.53,3,.63,'#fff6c7','',true)
  for(let j=0;j<5;j++)for(let i of [-1,1])box(g,0xfff1be,layouts[loc].side*(1.89-j*1.4),.018,3.15+i*.46,.55,.025,.085)
  for(let j=0;j<3;j++){
  let x=layouts[loc].side*(-3.2+j*1.22)
@@ -316,8 +461,9 @@ function building(g,loc){
 
 function station(g,i,source){
  shade(g,.13,.12,3.6,2.24)
- let col=[0xf34831,0xffb714,0x26a5da,0xc26a30][i]
- if(source&&i>=2){
+ const slot=i;i=product(currentLoc,i)
+ let col=colors[i]
+ if(source&&slot>=2){
  box(g,i===2?0x4cbddb:0xb45833,0,.95,0,2.1,1.9,1.14)
  box(g,white,0,1,.565,1.89,1.36,.09)
  box(g,i===2?0x29769f:0x592c28,0,1,.63,1.75,1.21,.06)
@@ -337,7 +483,7 @@ function station(g,i,source){
  }
  if(source){
  let a=group(g,0,i>1?1.98:1.84,0);a.rotation.x=-.41
- box(a,col,0,0,0,2.13,.6,.17);sign(a,['APPLES','BANANAS','DAIRY','BAKERY'][i],0,0,.1,1.9,.48)
+ box(a,col,0,0,0,2.13,.6,.17);sign(a,department(currentLoc,slot).toUpperCase(),0,0,.1,1.9,.48)
  }else{
  box(g,col,0,.53,.665,1.06,.52,.09);fruit(g,i,0,.52,.794,1.06)
  }
@@ -346,8 +492,8 @@ function station(g,i,source){
 function counter(g,{till,side}){
  let a=group(g,...[till[0],0,till[1]])
  shade(a,0,0,4.05,2.4)
- box(a,[0x087e7c,0x06629f,0x7c3234][currentLoc],0,.51,0,2.26,1,1.37)
- box(a,[0x19bbae,0x118ce1,0xb64825][currentLoc],0,.6,.06,2.23,.75,1.37)
+ box(a,themes[currentLoc]?.[2]??[0x087e7c,0x06629f,0x7c3234][currentLoc],0,.51,0,2.26,1,1.37)
+ box(a,themes[currentLoc]?.[1]??[0x19bbae,0x118ce1,0xb64825][currentLoc],0,.6,.06,2.23,.75,1.37)
  box(a,white,0,1.02,0,2.5,.19,1.56)
  box(a,0x34424c,-.43*side,1.11,0,1.32,.11,1.27)
  box(a,0x536271,-.43*side,1.17,0,.86,.02,.83)
@@ -462,16 +608,17 @@ export function rebuild(loc){
  const {xs,displays,zs,bank}=layouts[loc]
  scanner=counter(stage,layouts[loc])
  specialStand(stage,layouts[loc].side)
+ streetShops(stage,layouts[loc].side)
  stalls=[];items=[];money=[]
  for(let i=0;i<4;i++){
  let a=group(stage,xs[i],0,stockZ),b=group(stage,displays[i],0,zs[i])
  station(a,i,true);station(b,i,false)
  let cloth=group(stage,xs[i],0,stockZ)
- box(cloth,[0xcb614a,0xf2af27,0x36afd4,0xd5843b][i],0,.72,0,2.3,1.46,1.4)
- for(let j=0;j<7;j++)box(cloth,j%2?white:colors[i],j*.31-.93,1.46,.02,.31,.084,1.37)
- sign(cloth,['APPLES','BANANAS','DAIRY','BAKERY'][i],0,.84,.715,2,.5)
+ box(cloth,colors[product(loc,i)],0,.72,0,2.3,1.46,1.4)
+ for(let j=0;j<7;j++)box(cloth,j%2?white:colors[product(loc,i)],j*.31-.93,1.46,.02,.31,.084,1.37)
+ sign(cloth,department(loc,i).toUpperCase(),0,.84,.715,2,.5)
  batch(cloth);stalls.push([a,b,cloth]);items[i]=[]
- for(let j=0;j<10;j++)items[i].push(batch(fruit(b,i,(j%5-2)*.414,1.16+(j>4?.134:0),j>4?-.28:.219,1.08)))
+ for(let j=0;j<10;j++)items[i].push(batch(fruit(b,product(loc,i),(j%5-2)*.414,1.16+(j>4?.134:0),j>4?-.28:.219,1.08)))
  }
  const pay=group(stage,bank[0],0,bank[1])
  box(pay,0x0a9250,0,.037,0,1.92,.074,1.61);box(pay,0x68d650,0,.09,0,1.77,.06,1.46)
@@ -514,15 +661,15 @@ function animate(o,a,t){
  o.arms.forEach((v,j)=>v.rotation.x=a.count&&o.style<3?-2.6:o.style>2?-1.1:(j?-1:1)*p*.55)
  o.body.position.y=Math.abs(p)*.083+.019*Math.sin(t*4)
  o.cart.visible=o.style>2;o.crown.visible=!!a.vip
- let held=o.style>2?(a.picked?1:0):a.count||0,key=held+'_'+a.type
+ let held=o.style>2?(a.picked?1:0):a.count||0,key=held+'_'+currentLoc+'_'+a.type
  if(o.key!==key){
  for(let k of [...o.load.children])recycle(k)
  o.key=key
- if(held&&o.style>2)batch(fruit(o.load,a.type,0,1,.92,1.5))
+ if(held&&o.style>2)batch(fruit(o.load,product(currentLoc,a.type),0,1,.92,1.5))
  else for(let i=0;i<held;i++){
  let b=group(o.load,0,2.34+i*.279,0)
  box(b,0xfbb768,0,0,0,1,.28,.78);box(b,0xbd6d34,0,.114,0,1.04,.057,.81)
- fruit(b,a.type,0,.035,.406,.655);batch(b)
+ fruit(b,product(currentLoc,a.type),0,.035,.406,.655);batch(b)
  }
  }
  o.load.rotation.z=p*.04
@@ -551,6 +698,7 @@ export function draw(s,t,dt){
  parcel.rotation.y=travel*Math.PI*2
  }
  }
+ kiosks.forEach((o,i)=>o.visible=i<s.kiosks)
  stalls.forEach(([a,b,c],i)=>{a.visible=b.visible=i<s.depts;c.visible=!a.visible;items[i].forEach((o,j)=>o.visible=j<s.stock[i])})
  money.forEach((m,j)=>m.visible=j<Math.ceil(s.due/8))
  scanner.visible=s.scan>0;scanner.position.z=Math.sin(t*14)*.49

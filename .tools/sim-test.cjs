@@ -59,7 +59,7 @@ for(let loc=0;loc<3;loc++){
  }
  assert(missed>0&&peak<=8)
  console.log("Empty store",loc,"1h peak shoppers",peak,"VIP exits observed",missed)
- for(let label of ["Bananas","Dairy","Bakery","Cashier","Stocker"]){
+ for(let label of [...[["Bananas","Dairy","Bakery"],["Pineapple","Tea","Donuts"],["Peaches","Honey","Cookies"]][loc],"Cashier","Stocker"]){
  let pad=sim.pads.find(p=>p.label===label)
  walk(pad.x,pad.z,6)
  assert(!sim.pads.some(p=>p.label===label),label+" failed for location "+loc)

@@ -1,4 +1,4 @@
-import {newGame,store} from './sim.js'
+import {newGame,store,isComplete,newDaily} from './sim.js'
 import {layouts} from './art.js'
 
 export const key='SunnyMart.3'
@@ -11,8 +11,8 @@ function parse(value){
 }
 function valid(v){return v?.version===3&&Array.isArray(v.stores)&&obj(v.stores[0])}
 function person(v,style,depts){
- const a={style,x:num(v.x,0,7.6,-7.6),z:num(v.z,0,style>2?7:4.62,-4.45),face:num(v.face,0,7,-7),
- type:style>2&&v.type>=4&&!v.vip?int(v.type,0,6):int(v.type,0,depts-1),count:int(v.count,0,10)}
+ const a={style,x:num(v.x,0,7.6,-7.6),z:num(v.z,0,style>2?8.3:4.62,-4.45),face:num(v.face,0,7,-7),
+ type:style>2&&v.type>=4&&!v.vip?int(v.type,0,8):int(v.type,0,depts-1),count:int(v.count,0,10)}
  if(style===2)a.order=int(v.order,null,depts-1)
  if(style>2){
  a.vip=v.vip===true;a.picked=v.picked===true;a.happy=v.happy===true;a.missed=v.missed===true
@@ -30,7 +30,15 @@ function restoreStore(raw,loc){
  s.spawn=num(raw.spawn,0,4);s.vip=num(raw.vip,0,180);s.delivery=num(raw.delivery,6,30)
  s.special=int(raw.special,s.special,6,4)
  s.remaining=int(raw.remaining,6,6)
- s.nextOrder=int(raw.nextOrder,0,s.depts)
+ s.kiosks=int(raw.kiosks,0,Math.min(2,s.depts-1))
+ s.stars=int(raw.stars,0,7)
+ s.sold=s.sold.map((_,i)=>int(raw.sold?.[i],0))
+ for(const k of ['orders','streak','best','vips'])s[k]=int(raw[k],0)
+ const a=raw.order
+ if(obj(a)&&int(a.item,-1,s.depts-1)>=0&&int(a.goal,0,7,4)&&num(a.left,0,60)>0){
+ s.order={item:a.item,done:int(a.done,0,a.goal-1),goal:a.goal,left:a.left,bonus:int(a.bonus,130,1400)}
+ }
+ s.nextOrder=int(raw.nextOrder,0,s.depts+s.kiosks)
  if(obj(raw.hero))s.hero=person(raw.hero,0,s.depts)
  for(const style of [1,2]){
  const v=Array.isArray(raw.staff)&&raw.staff.find(item=>item?.style===style)
@@ -38,11 +46,13 @@ function restoreStore(raw,loc){
  }
  // Older saves can contain a backlog of VIPs. Keep paying customers first.
  if(Array.isArray(raw.customers)){
- const shoppers=raw.customers.filter(c=>obj(c)&&int(c.style,0,8,3)&&['enter','shop','queue','exit','leave'].includes(c.state))
+ const shoppers=raw.customers.filter(c=>obj(c)&&int(c.style,0,8,3)&&['street','enter','shop','queue','exit','leave'].includes(c.state))
  shoppers.sort((a,b)=>Number(b.state==='queue')-Number(a.state==='queue'))
  for(const c of shoppers){
  if(s.customers.length>=12)break
  if(c.vip&&s.customers.some(a=>a.vip))continue
+ if(c.state==='street'&&!(c.type>=7&&c.type<7+s.kiosks))continue
+ if(c.type>=7&&(c.type>=7+s.kiosks||c.state==='shop'||c.vip))continue
  s.customers.push(person(c,c.style,s.depts))
  }
  }
@@ -56,11 +66,15 @@ function restore(raw){
  g.level=int(raw.level,1,100000,1)
  g.music=raw.music!==false;g.sfx=raw.sfx!==false;g.won=raw.won===true
  g.up=g.up.map((_,i)=>int(raw.up?.[i],0,6))
+ g.daily=newDaily(Math.min(raw.stores.length,layouts.length))
  if(raw.daily?.day===g.daily.day){
+ g.daily.featured=int(raw.daily.featured,g.daily.featured,Math.min(raw.stores.length,layouts.length)-1)
+ g.daily.delivered=raw.daily.delivered===true
  g.daily.sales=int(raw.daily.sales,0);g.daily.done=raw.daily.done===true
  }
  g.stores=raw.stores.slice(0,layouts.length).map(restoreStore)
  g.loc=int(raw.loc,0,g.stores.length-1)
+ g.won=g.won&&isComplete(g)
  return g
 }
 function migrate(old){

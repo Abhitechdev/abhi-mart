@@ -60,14 +60,31 @@ svg{width:1.43em;height:1.43em;flex:none;overflow:visible;vertical-align:middle}
 #boot{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#ffecaf;z-index:8;font-size:26px;padding:20px}
 @media(max-width:750px),(max-height:440px){#ui{inset:7px max(8px,env(safe-area-inset-right)) 9px max(8px,env(safe-area-inset-left));font-size:clamp(12px,2.1vw,15px)}.row{gap:.25em}#guide{max-width:42vw}.panel{font-size:15px}}
 @media(max-width:540px){#ui{font-size:13px}#goal{position:absolute;top:3.25em;left:0;font-size:1em}#guide{position:absolute;bottom:3.9em;left:50%;transform:translateX(-50%);width:max-content;max-width:95vw}#rank{width:5.7em}.stat{padding:.22em .36em}.round{width:2.25em}.panel{font-size:16px}#toast{top:23%}}
+#stands{position:relative}
+#stands.ready:after{content:"";position:absolute;top:-.27em;right:-.15em;background:#ff6237;width:.62em;height:.62em;border:2px solid #fff8d9;border-radius:50%}
+.panel:has(.atlas){width:min(46em,97vw);font-size:clamp(13px,min(2.25vw,2.63vh),26px);padding:.8em}
+.atlas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.42em}
+.panel .atlas .branch{margin:0;min-height:4.26em;padding:.25em .42em;gap:.38em}
+.panel .atlas .branch svg{width:22%}
+.panel .atlas .branch:disabled:not(.current){opacity:1;background:#eee4ce;color:#705b4f;filter:saturate(.68)}
+.panel .atlas .branch span{min-width:0}
+.panel .atlas .branch b{font-size:.82em}
+.panel:has(.mission){font-size:clamp(15px,min(4vw,2.95vh),25px);width:min(25em,95vw)}
+.mission{padding:.62em .8em;background:#ffedb4;border:2px solid #f5c566;border-radius:.85em;margin-bottom:.65em}
+.mission small{display:block;font-size:.72em;color:#7c4c23;margin-top:.53em}
+.task{display:flex;justify-content:space-between;text-align:left;font-size:.87em;padding:.3em 0;border-bottom:1px solid #dbac5a80}
+.task b{white-space:nowrap}
+#guide{max-width:39vw}
+@media(max-width:720px){.atlas{grid-template-columns:1fr}.panel:has(.atlas){width:min(26em,96vw);font-size:15px}#guide{position:absolute;bottom:3.9em;left:50%;transform:translateX(-50%);width:max-content;max-width:95vw}}
+@media(max-width:385px){footer .action{padding:.45em .32em;font-size:.95em;gap:.2em}#stands{padding:.35em .4em}.stat{font-size:.95em}#rank{font-size:.78em}}
 </style></head>
 <body>
 <canvas id="world" aria-label="Abhi Mart supermarket"></canvas><canvas id="fx"></canvas>
 <div id="ui">
 <header><div class="row"><div class="stat"><i data-icon="cash"></i><span id="money">$60</span></div><button class="stat" id="diamonds" aria-label="Diamonds and van rewards"><i data-icon="gem"></i><span id="gems">0</span></button><div class="stat" id="rank">Level <span id="level">1</span><div id="bar"><i></i></div></div></div>
-<div class="row"><button id="goal"><i data-icon="quest"></i><span><small>Objective</small><span id="objective"></span></span></button>
+<div class="row"><button id="goal"><i data-icon="quest"></i><span><small id="missionTitle">Missions</small><span id="objective"></span></span></button>
 <button class="round" id="music" aria-label="Toggle music"></button><button class="round" id="sfx" aria-label="Toggle sound"></button><button class="round" id="pause" aria-label="Pause" data-icon="pause"></button></div></header>
-<footer><div class="row"><button id="up" class="action"><i data-icon="up"></i>Upgrades</button><button class="round" id="map" aria-label="Store locations" data-icon="map"></button></div>
+<footer><div class="row"><button id="up" class="action"><i data-icon="up"></i>Upgrades</button><button class="round" id="map" aria-label="Store locations" data-icon="map"></button><button id="stands" aria-label="Street shops">Shops</button></div>
 <div id="guide"></div><button id="rush" class="action"><i data-icon="bolt"></i><span id="rushText">2× Rush</span></button></footer>
 <div id="toast" role="status" hidden></div>
 <div id="overlay" hidden><section role="dialog" class="panel" id="panel"></section></div></div>
